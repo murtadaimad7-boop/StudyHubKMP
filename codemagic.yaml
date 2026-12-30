@@ -1,0 +1,28 @@
+workflows:
+  ios-kmp-workflow:
+    name: Build StudyHub iOS IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      java: 17
+      xcode: latest
+    scripts:
+      - name: Pull Git LFS videos
+        script: |
+          git lfs install
+          git lfs pull
+      - name: Build KMP Shared Framework
+        script: |
+          chmod +x gradlew
+          ./gradlew :shared:linkReleaseFrameworkIosArm64
+      - name: Generate Xcode project & Build IPA
+        script: |
+          brew install xcodegen
+          cd iosApp
+          xcodegen generate
+          xcodebuild -project StudyHubIOS.xcodeproj -scheme StudyHubIOS -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO -derivedDataPath build
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/StudyHubIOS.app Payload/
+          zip -r -0 StudyHubIOS-unsigned.ipa Payload
+    artifacts:
+      - iosApp/StudyHubIOS-unsigned.ipa

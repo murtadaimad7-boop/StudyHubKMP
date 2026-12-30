@@ -1,0 +1,2697 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الموسوعة الشاملة لأنظمة التشغيل (Operating Systems) — مرتبة ومفهرسة</title>
+        <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --secondary: #0f766e;
+            --accent: #b45309;
+            --danger: #991b1b;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #475569;
+            --border: #cbd5e1;
+            --en-bg: #f8fafc;
+            --ar-bg: #eff6ff;
+            --warn-bg: #fffbeb;
+            --success-bg: #dcfce7;
+            --danger-bg: #fee2e2;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            line-height: 1.85;
+            font-size: 17px;
+            overflow-x: hidden;
+        }
+        /* شريط علوي ثابت مع زر القائمة (الثلاث خطوط) */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: linear-gradient(135deg, #0f172a, #1e3a8a, #0f766e);
+            color: white;
+            padding: 0.7rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.18);
+        }
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        .menu-btn {
+            background: rgba(255,255,255,0.16);
+            border: 1px solid rgba(255,255,255,0.35);
+            color: white;
+            font-size: 1.5rem;
+            line-height: 1;
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        .menu-btn:hover { background: rgba(255,255,255,0.28); }
+        .topbar-title h1 {
+            margin: 0;
+            font-size: 1.15rem;
+            line-height: 1.3;
+        }
+        .topbar-title span {
+            font-size: 0.8rem;
+            opacity: 0.88;
+        }
+        .page-indicator {
+            background: rgba(255,255,255,0.18);
+            padding: 0.35rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        /* تخطيط الصفحة */
+        .layout {
+            display: flex;
+            position: relative;
+            min-height: calc(100vh - 68px);
+        }
+
+        /* الفهرس الجانبي القابل للطي (يبدأ مخفياً لتوسيع مجال القراءة) */
+        .sidebar {
+            position: fixed;
+            top: 66px;
+            right: 0;
+            width: 310px;
+            max-width: 85vw;
+            height: calc(100vh - 66px);
+            overflow-y: auto;
+            background: var(--card);
+            border-left: 1px solid var(--border);
+            padding: 1rem;
+            box-shadow: -4px 0 18px rgba(0,0,0,0.16);
+            transform: translateX(100%);
+            transition: transform 0.28s ease;
+            z-index: 950;
+        }
+        body.sidebar-open .sidebar {
+            transform: translateX(0);
+        }
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 66px 0 0 0;
+            background: rgba(15, 23, 42, 0.45);
+            z-index: 900;
+        }
+        body.sidebar-open .sidebar-overlay {
+            display: block;
+        }
+        .sidebar h2 {
+            font-size: 1.1rem;
+            color: var(--primary);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.5rem;
+            margin: 0 0 0.8rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .close-btn {
+            background: #e2e8f0;
+            border: none;
+            border-radius: 6px;
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #0f172a;
+        }
+        .toc-group { margin-bottom: 0.7rem; }
+        .toc-group > a {
+            display: block;
+            font-weight: bold;
+            color: var(--primary);
+            text-decoration: none;
+            padding: 0.45rem 0.65rem;
+            border-radius: 6px;
+            font-size: 1rem;
+            background: #f8fafc;
+            border-right: 3px solid var(--primary);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .toc-group > a:hover, .toc-group > a.active-link {
+            background: #dbeafe;
+            border-right-color: var(--secondary);
+        }
+
+        /* منطقة القراءة الرئيسية (تملأ كامل العرض لراحة القراءة) */
+        .main-content {
+            flex: 1;
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 1.2rem 1rem 2.5rem 1rem;
+        }
+
+        /* نظام الصفحات */
+        .page-section {
+            display: none;
+            animation: fadeIn 0.25s ease;
+        }
+        .page-section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* أزرار التنقل بين الصفحات */
+        .pager {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            margin: 1.25rem 0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .pager button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.55rem 1.15rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s, opacity 0.2s;
+        }
+        .pager button:hover:not(:disabled) {
+            background: var(--secondary);
+        }
+        .pager button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        .pager .pager-info {
+            font-size: 1rem;
+            font-weight: bold;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        /* البطاقات والمحتوى */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.4rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .card h2 {
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 0.45rem;
+            margin-top: 0;
+            font-size: 1.48rem;
+        }
+        .card h3 {
+            color: var(--secondary);
+            margin-top: 1.3rem;
+            margin-bottom: 0.6rem;
+            font-size: 1.22rem;
+            background: #f0fdfa;
+            padding: 0.4rem 0.8rem;
+            border-right: 4px solid var(--secondary);
+            border-radius: 6px;
+        }
+
+        /* الترجمة تحت النص الإنجليزي مباشرة وليست في عمود بجانبه */
+        .bi-block {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            margin: 0.9rem 0;
+        }
+        .en {
+            background: var(--en-bg);
+            border-left: 4px solid var(--primary);
+            padding: 0.8rem 1rem;
+            border-radius: 6px;
+            direction: ltr;
+            text-align: left;
+            font-size: 1.15rem;
+        }
+        .ar {
+            background: var(--ar-bg);
+            border-right: 4px solid var(--secondary);
+            padding: 0.8rem 1rem;
+            border-radius: 6px;
+            direction: rtl;
+            text-align: right;
+            font-size: 1.08rem;
+        }
+
+        .part-banner {
+            background: linear-gradient(90deg, #1e3a8a, #0f766e);
+            color: white;
+            padding: 0.9rem 1.25rem;
+            border-radius: 10px;
+            margin: 0 0 1.1rem 0;
+            font-size: 1.25rem;
+            font-weight: bold;
+        }
+        .qa-box {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-right: 5px solid var(--accent);
+            border-radius: 8px;
+            padding: 1rem 1.2rem;
+            margin: 0.9rem 0;
+        }
+        .qa-box h4 {
+            margin: 0 0 0.5rem 0;
+            color: var(--accent);
+            font-size: 1.15rem;
+        }
+        .mcq-item {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 0.9rem 1.1rem;
+            margin-bottom: 0.85rem;
+        }
+        .mcq-q .en-q {
+            display: block;
+            direction: ltr;
+            text-align: left;
+            color: #1e3a8a;
+            font-weight: bold;
+            font-size: 1.15rem;
+        }
+        .mcq-q .ar-q {
+            display: block;
+            direction: rtl;
+            text-align: right;
+            color: #0f766e;
+            font-weight: bold;
+            font-size: 1.15rem;
+            margin-top: 0.2rem;
+        }
+        .mcq-opts {
+            list-style: none;
+            padding: 0;
+            margin: 0.5rem 0 0 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.35rem 1rem;
+            font-size: 1rem;
+        }
+        .mcq-opts li {
+            background: #f8fafc;
+            padding: 0.35rem 0.65rem;
+            border-radius: 5px;
+            border: 1px solid #e2e8f0;
+        }
+        .mcq-opts li.correct {
+            background: var(--success-bg);
+            border-color: #22c55e;
+            color: #166534;
+            font-weight: bold;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0.8rem 0;
+            font-size: 1rem;
+            direction: ltr;
+        }
+        th, td {
+            border: 1px solid #94a3b8;
+            padding: 0.45rem 0.6rem;
+            text-align: center;
+        }
+        th { background: var(--primary); color: white; }
+        tr:nth-child(even) { background: #f8fafc; }
+        .gantt {
+            display: flex;
+            flex-wrap: wrap;
+            direction: ltr;
+            border: 2px solid #0f172a;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 0.7rem 0;
+        }
+        .gb {
+            padding: 0.4rem 0.5rem;
+            border-right: 1px solid #0f172a;
+            background: #dbeafe;
+            font-weight: bold;
+            text-align: center;
+            font-size: 0.84rem;
+            flex-grow: 1;
+        }
+        .gb:last-child { border-right: none; }
+        .gb.int { background: #fee2e2; color: #991b1b; }
+        .gb.idle { background: #e2e8f0; color: #475569; }
+        .gb span { display: block; font-size: 0.74rem; font-weight: normal; color: #334155; }
+        .badge {
+            display: inline-block;
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #f59e0b;
+            padding: 0.25rem 0.8rem;
+            border-radius: 16px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin: 0.35rem 0;
+        }
+        .badge.safe { background: var(--success-bg); color: #166534; border-color: #22c55e; }
+        .badge.unsafe { background: var(--danger-bg); color: var(--danger); border-color: #ef4444; }
+        .formula {
+            background: var(--warn-bg);
+            border: 1px dashed var(--accent);
+            padding: 0.6rem 1rem;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: bold;
+            margin: 0.65rem 0;
+            direction: ltr;
+        }
+        .example-box {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-right: 5px solid var(--primary);
+            border-radius: 8px;
+            padding: 1rem 1.2rem;
+            margin: 1rem 0;
+        }
+        .example-box h4 {
+            margin: 0 0 0.5rem 0;
+            color: var(--primary);
+            font-size: 1.15rem;
+        }
+        .step-list { padding-right: 1.4rem; margin: 0.5rem 0; }
+        .step-list li { margin-bottom: 0.35rem; }
+        @media (max-width: 768px) {
+            .mcq-opts { grid-template-columns: 1fr; }
+            .topbar-title h1 { font-size: 1.08rem; }
+            .pager { flex-wrap: wrap; justify-content: center; }
+        }
+    
+        /* مربعات خوارزمية FIFO (Page Frames Grid) */
+        .fifo-scroll {
+            overflow-x: auto;
+            padding: 0.6rem 0.25rem;
+            margin: 0.6rem 0;
+            direction: ltr;
+        }
+        .fifo-grid {
+            display: inline-flex;
+            gap: 0.4rem;
+            align-items: flex-start;
+        }
+        .fifo-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 34px;
+        }
+        .fifo-ref {
+            font-weight: bold;
+            font-size: 1rem;
+            color: #0f172a;
+            margin-bottom: 0.35rem;
+            text-align: center;
+        }
+        .fifo-cell {
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.98rem;
+            margin-bottom: 3px;
+            border-radius: 3px;
+        }
+        .fifo-cell.filled {
+            border: 2px solid #475569;
+            background: #e0f2fe;
+            color: #0f172a;
+        }
+        .fifo-cell.empty {
+            border: 2px dashed #94a3b8;
+            background: #f8fafc;
+        }
+        .fifo-cell.hit-blank {
+            border: 1px solid transparent;
+            background: transparent;
+        }
+        .fifo-mark {
+            font-size: 0.72rem;
+            font-weight: bold;
+            margin-top: 2px;
+            padding: 1px 5px;
+            border-radius: 4px;
+        }
+        .fifo-mark.fault {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .fifo-mark.hit {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+    
+        /* محاكيات الخوارزميات التفاعلية */
+        .sim-box {
+            background: #f0f9ff;
+            border: 2px solid #0284c7;
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin: 1.25rem 0 1.6rem 0;
+            box-shadow: 0 3px 10px rgba(2, 132, 199, 0.12);
+        }
+        .sim-box h4 {
+            margin: 0 0 0.75rem 0;
+            color: #0369a1;
+            font-size: 1.18rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .sim-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+            align-items: center;
+            margin-bottom: 0.9rem;
+        }
+        .sim-controls label {
+            font-weight: bold;
+            font-size: 0.95rem;
+            color: #0f172a;
+        }
+        .sim-input {
+            padding: 0.4rem 0.65rem;
+            border: 1.5px solid #94a3b8;
+            border-radius: 6px;
+            font-size: 0.98rem;
+            direction: ltr;
+            text-align: center;
+            background: white;
+            color: #0f172a;
+        }
+        .sim-input.wide {
+            width: 100%;
+            max-width: 520px;
+            text-align: left;
+        }
+        .sim-input.num {
+            width: 68px;
+        }
+        .sim-input.small {
+            width: 54px;
+            padding: 0.3rem;
+        }
+        .sim-btn {
+            background: #0284c7;
+            color: white;
+            border: none;
+            padding: 0.48rem 1rem;
+            border-radius: 7px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .sim-btn:hover { background: #0369a1; }
+        .sim-btn.secondary { background: #0f766e; }
+        .sim-btn.secondary:hover { background: #0d9488; }
+        .sim-btn.danger { background: #dc2626; padding: 0.28rem 0.6rem; font-size: 0.85rem; }
+        .sim-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0.6rem 0;
+            direction: ltr;
+            background: white;
+        }
+        .sim-table th, .sim-table td {
+            border: 1px solid #cbd5e1;
+            padding: 0.4rem;
+            text-align: center;
+        }
+        .sim-table th { background: #0369a1; color: white; }
+        .sim-output {
+            margin-top: 0.9rem;
+            background: white;
+            border: 1px solid #bae6fd;
+            border-radius: 8px;
+            padding: 0.9rem;
+        }
+        .sim-select {
+            padding: 0.42rem 0.65rem;
+            border: 1.5px solid #94a3b8;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            background: white;
+            font-weight: bold;
+        }
+        .banker-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: flex-start;
+            direction: ltr;
+            margin: 0.7rem 0;
+        }
+        .banker-card {
+            background: white;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 0.6rem 0.8rem;
+        }
+        .banker-card h5 {
+            margin: 0 0 0.4rem 0;
+            color: #1e3a8a;
+            font-size: 0.95rem;
+            text-align: center;
+        }
+        .banker-row {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            margin-bottom: 0.3rem;
+        }
+        .banker-row span {
+            width: 28px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+    
+        /* قسم فيديوهات الشرح (YouTube) */
+        .video-box {
+            background: #fef2f2;
+            border: 2px solid #dc2626;
+            border-radius: 12px;
+            padding: 1rem 1.2rem;
+            margin: 1rem 0 1.4rem 0;
+        }
+        .video-box h4 {
+            margin: 0 0 0.65rem 0;
+            color: #991b1b;
+            font-size: 1.12rem;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+        .video-wrap {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 8px;
+            background: #0f172a;
+        }
+        .video-wrap iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+        .video-link-row {
+            margin-top: 0.6rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            align-items: center;
+        }
+        .yt-btn {
+            display: inline-block;
+            background: #dc2626;
+            color: white;
+            text-decoration: none;
+            padding: 0.42rem 0.9rem;
+            border-radius: 7px;
+            font-weight: bold;
+            font-size: 0.92rem;
+        }
+        .yt-btn:hover { background: #b91c1c; }
+        .playlist-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.2rem;
+            margin-top: 0.8rem;
+        }
+
+    </style>
+
+<style>
+.os-vid-box{margin:1.1rem 0 1.4rem;padding:1rem 1.1rem;border:1px solid #c7d2fe;border-radius:12px;
+  background:linear-gradient(180deg,#eef2ff,#f8fafc)}
+.os-vid-box>h4{margin:0 0 .8rem;color:#1e3a8a;font-size:1.08rem}
+.os-vid-item{margin:0 0 1rem}
+.os-vid-item:last-child{margin-bottom:0}
+.os-vid-item .t{font-weight:700;color:#0f172a;margin:0 0 .45rem;font-size:.98rem}
+.os-vid-item video{width:100%;max-height:72vh;background:#000;border-radius:10px;display:block}
+.os-vid-badge{display:inline-block;background:#0f766e;color:#fff;border-radius:999px;padding:2px 10px;font-size:.78rem;margin-inline-start:6px;vertical-align:middle}
+.os-lib-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem}
+.os-lib-grid .os-vid-item{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:.8rem}
+.os-lib-grid .go{display:inline-block;margin-top:.5rem;font-size:.85rem;color:#1d4ed8;cursor:pointer;text-decoration:underline}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="topbar-left">
+        <button class="menu-btn" id="menuToggle" title="فتح / إغلاق الفهرس">☰</button>
+        <div class="topbar-title">
+            <h1>الموسوعة الشاملة لأنظمة التشغيل</h1>
+            <span>Operating Systems — نظام الصفحات</span>
+        </div>
+    </div>
+    <div class="page-indicator" id="topPageIndicator">صفحة 1 من 14</div>
+</div>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="layout">
+    <!-- ==================== الفهرس الجانبي ==================== -->
+    <aside class="sidebar" id="sidebar">
+    <h2><span>📑 الفهرس المرتب (14 صفحة)</span><button class="close-btn" id="closeSidebar" title="إغلاق">✕</button></h2>
+    <div class="toc-group"><a data-page="0" class="active-link">1️⃣ الأساسيات وهيكلة النظام</a></div>
+    <div class="toc-group"><a data-page="1">2️⃣ العمليات وإدارة الموارد و I/O</a></div>
+    <div class="toc-group"><a data-page="2">⚙️ 1. خوارزمية FCFS (5 أمثلة)</a></div>
+    <div class="toc-group"><a data-page="3">⚙️ 2. خوارزمية SJF (5 أمثلة)</a></div>
+    <div class="toc-group"><a data-page="4">⚙️ 3. خوارزمية الأولوية Priority (5 أمثلة)</a></div>
+    <div class="toc-group"><a data-page="5">⚙️ 4. خوارزمية Round-Robin (5 أمثلة)</a></div>
+    <div class="toc-group"><a data-page="6">4️⃣ الجمود (Deadlocks — نظري و RAG)</a></div>
+    <div class="toc-group"><a data-page="7">⚙️ 5. خوارزمية المصرفي Banker's (5 أمثلة)</a></div>
+    <div class="toc-group"><a data-page="8">5️⃣ إدارة الذاكرة (نظري و MMU و Paging)</a></div>
+    <div class="toc-group"><a data-page="9">⚙️ 6. تخصيص الذاكرة Fit (5 أمثلة)</a></div>
+    <div class="toc-group"><a data-page="10">⚙️ 7. استبدال الصفحات FIFO (5 أمثلة)</a></div>
+    <div class="toc-group"><a data-page="11">6️⃣ الأسئلة الشهرية والحفظيات (Q1–Q9)</a></div>
+    <div class="toc-group"><a data-page="12">7️⃣ بنك الأسئلة (MCQ & True/False)</a></div>
+    <div class="toc-group"><a data-page="13">🎬 مكتبة الفيديوهات (بدون نت)</a></div>
+</aside>
+    <main class="main-content">
+<div class="page-section active" data-page-index="0">
+<div id="part1" class="part-banner">1️⃣ الجزء الأول: أساسيات أنظمة التشغيل وهيكلة النظام</div>
+
+        <section class="card">
+            <h3 id="t1">مقدمة في أنظمة التشغيل وأنواعها (Operating Systems &amp; Types)</h3>
+            <div class="bi-block">
+                <div class="en"><strong>Operating System (OS):</strong> A program that manages a computer’s hardware. It provides a basis for application programs and acts as an intermediary between the computer user and the computer hardware.</div>
+                <div class="ar"><strong>نظام التشغيل:</strong> هو برنامج يدير مكونات الحاسوب المادية (Hardware)، ويوفر أساساً لبرامج التطبيقات، ويعمل كوسيط بين مستخدم الحاسوب ومكوناته المادية.</div>
+            </div>
+            <div class="bi-block">
+                <div class="en"><strong>Two Basic Functions as a Manager:</strong><br>1. Oversees all hardware resources and allocates them to users and applications as needed.<br>2. Performs many low-level tasks on behalf of users and application programs.</div>
+                <div class="ar"><strong>وظيفتان أساسيتان كمدير:</strong><br>1. الإشراف على جميع موارد الأجهزة وتخصيصها للمستخدمين والتطبيقات حسب الحاجة.<br>2. تنفيذ العديد من المهام منخفضة المستوى نيابة عن المستخدمين وبرامج التطبيقات.</div>
+            </div>
+            <div class="bi-block">
+                <div class="en"><strong>Why OS Provides Services:</strong><br>1. It is efficient (code reuse for similar tasks across applications).<br>2. Providing low-level functions enables absolute control over hardware resources.</div>
+                <div class="ar"><strong>لماذا يوفر النظام خدمات:</strong><br>1. الكفاءة (إعادة استخدام الشيفرة البرمجية للمهام المتشابهة بين التطبيقات).<br>2. توفير الوظائف منخفضة المستوى يمكّن النظام من التحكم المطلق في موارد الأجهزة.</div>
+            </div>
+            <div class="bi-block">
+                <div class="en"><strong>OS Types:</strong> Mainframe OS, Server OS, Multiprocessor OS, PC OS, Embedded OS, Real-Time OS, Smart Card OS.</div>
+                <div class="ar"><strong>أنواع أنظمة التشغيل:</strong> النظام الرئيسي (Mainframe)، الخادم (Server)، متعدد المعالجات (Multiprocessor)، الحاسوب الشخصي (PC)، المضمن (Embedded)، الوقت الحقيقي (Real-Time)، البطاقة الذكية (Smart Card).</div>
+            </div>
+
+            <h3 id="t2">مكونات نظام الحاسوب وبرنامج الإقلاع (Computer Components &amp; Bootstrap)</h3>
+            <div class="bi-block">
+                <div class="en"><strong>Computer System Components:</strong><br>1. <strong>Hardware:</strong> Basic computing resources (CPU, memory, I/O devices).<br>2. <strong>Operating System:</strong> Controls and coordinates hardware among applications.<br>3. <strong>Application Programs:</strong> Solve users' computing problems (compilers, databases, games).<br>4. <strong>Users:</strong> People, machines, other computers.</div>
+                <div class="ar"><strong>مكونات نظام الحاسوب:</strong><br>1. <strong>الأجهزة:</strong> موارد الحوسبة الأساسية (المعالج، الذاكرة، الإدخال/الإخراج).<br>2. <strong>نظام التشغيل:</strong> يتحكم وينسق استخدام الأجهزة بين التطبيقات.<br>3. <strong>البرامج التطبيقية:</strong> تحل مشاكل المستخدمين (المترجمات، قواعد البيانات، الألعاب).<br>4. <strong>المستخدمون:</strong> الأشخاص، الآلات، حواسيب أخرى.</div>
+            </div>
+            <div class="bi-block">
+                <div class="en"><strong>Bootstrap Program:</strong> Initial program stored in ROM. When powered up or rebooted, it locates the OS kernel and loads it into memory to start providing services.</div>
+                <div class="ar"><strong>برنامج التمهيد (Bootstrap):</strong> برنامج أولي مخزن في ذاكرة القراءة فقط (ROM). عند تشغيل الجهاز أو إعادة تشغيله، يحدد موقع نواة نظام التشغيل (Kernel) ويحملها في الذاكرة للبدء بتقديم الخدمات.</div>
+            </div>
+
+            <h3 id="t3">هيكل التخزين وتعدد البرامج (Storage Structure &amp; Multiprogramming)</h3>
+            <div class="bi-block">
+                <div class="en"><strong>Main Memory:</strong> Only large storage media the CPU can access directly (Random access and volatile).<br><strong>Secondary Storage:</strong> Nonvolatile extension of main memory. Disk surface is divided into tracks, subdivided into sectors.</div>
+                <div class="ar"><strong>الذاكرة الرئيسية:</strong> وسائط التخزين الكبيرة الوحيدة التي يصل لها المعالج مباشرة (وصول عشوائي ومتقلبة/متطايرة).<br><strong>التخزين الثانوي:</strong> امتداد غير متطاير للذاكرة الرئيسية. يقسم سطح القرص إلى مسارات (Tracks) ثم إلى قطاعات (Sectors).</div>
+            </div>
+            <div class="bi-block">
+                <div class="en"><strong>Multiprogramming:</strong> Organizes jobs so the CPU always has one to execute. When a job waits (e.g., for I/O), the OS switches to another job.<br><strong>Timesharing (Multitasking):</strong> CPU switches jobs frequently so users can interact with each running job.</div>
+                <div class="ar"><strong>تعدد البرامج (Multiprogramming):</strong> تنظيم المهام بحيث يكون لدى المعالج دائماً مهمة للتنفيذ؛ فعندما تنتظر مهمة (للإدخال/الإخراج مثلاً)، ينتقل المعالج لأخرى.<br><strong>المشاركة بالوقت (تعدد المهام):</strong> تبديل المعالج بين المهام بسرعة عالية لتمكين المستخدم من التفاعل معها أثناء التشغيل.</div>
+            </div>
+
+            <h3 id="t4">المقاطعات والمصائد (Interrupts &amp; Traps)</h3>
+            <div class="bi-block">
+                <div class="en"><strong>Interrupt:</strong> Signals an event from hardware (via system bus) or software (via system call). CPU stops, transfers execution to the fixed location (interrupt vector) containing the service routine, then resumes.<br><strong>Trap (Exception):</strong> Software-generated interrupt caused by an error (e.g., division by zero) or a user program request for an OS service.</div>
+                <div class="ar"><strong>المقاطعة (Interrupt):</strong> إشارة لوقوع حدث من الأجهزة (عبر ناقل النظام) أو البرامج (عبر نداء النظام System Call). يتوقف المعالج وينتقل لموقع ثابت (متجه المقاطعة Interrupt Vector) لتنفيذ روتين الخدمة ثم يستأنف العمل.<br><strong>الفخ/المصيدة (Trap):</strong> مقاطعة برمجية تحدث بسبب خطأ (مثل القسمة على صفر) أو طلب خدمة من نظام التشغيل.</div>
+            </div>
+        </section>
+</div>
+<div class="page-section" data-page-index="1">
+<div id="part2" class="part-banner">2️⃣ الجزء الثاني: إدارة العمليات، الموارد، وأنظمة الإدخال والإخراج</div>
+
+        <section class="card">
+            <h3 id="t5">إدارة العمليات وحالاتها (Process Management &amp; States)</h3>
+            <div class="bi-block">
+                <div class="en"><strong>Program vs. Process:</strong> A program is an inactive entity (file on disk), whereas a process is an active entity needing CPU time, memory, files, and I/O devices.<br><strong>Process Management Activities:</strong><br>1. Scheduling processes/threads on CPUs.<br>2. Creating and deleting user/system processes.<br>3. Suspending and resuming processes.<br>4. Process organization.<br>5. Process communication.</div>
+                <div class="ar"><strong>البرنامج مقابل العملية:</strong> البرنامج كيان غير نشط (ملف على القرص)، بينما العملية (Process) كيان نشط يحتاج وقت المعالج والذاكرة والملفات وأجهزة I/O.<br><strong>أنشطة إدارة العمليات:</strong><br>1. جدولة العمليات والخيوط على المعالجات.<br>2. إنشاء وحذف عمليات المستخدم والنظام.<br>3. تعليق واستئناف العمليات.<br>4. توفير آليات لتنظيم العمليات.<br>5. توفير آليات للاتصال بين العمليات.</div>
+            </div>
+            <div class="bi-block">
+                <div class="en"><strong>Process States (Figure 3.2):</strong><br>New → (admitted) → Ready → (scheduler dispatch) → Running → (exit) → Terminated.<br>Running → (interrupt) → Ready.<br>Running → (I/O or event wait) → Waiting → (I/O completion) → Ready.</div>
+                <div class="ar"><strong>حالات العملية:</strong><br>جديدة (New) ← مقبولة ← جاهزة (Ready) ← إرسال المجدول ← قيد التشغيل (Running) ← خروج ← منتهية (Terminated).<br>قيد التشغيل ← مقاطعة ← جاهزة.<br>قيد التشغيل ← انتظار I/O ← منتظرة (Waiting) ← اكتمال I/O ← جاهزة.</div>
+            </div>
+
+            <h3 id="t6">إدارة الذاكرة، الملفات، التخزين الشامل، والحماية والأمان</h3>
+            <div class="bi-block">
+                <div class="en"><strong>Memory Management:</strong> Keeping track of used memory, deciding which processes move in/out, allocating and deallocating space.<br><strong>Mass-Storage Management:</strong> Free-space management, storage allocation, disk scheduling.</div>
+                <div class="ar"><strong>إدارة الذاكرة:</strong> تتبع أجزاء الذاكرة المستخدمة ومن يستخدمها، تحديد العمليات التي تدخل/تخرج من الذاكرة، وتخصيص وإلغاء تخصيص المساحة.<br><strong>إدارة التخزين الشامل:</strong> إدارة المساحة الحرة، تخصيص التخزين، وجدولة القرص.</div>
+            </div>
+            <div class="bi-block">
+                <div class="en"><strong>File-System Management:</strong> 1. Creating/deleting files. 2. Creating/deleting directories. 3. Supporting primitives for manipulation. 4. Mapping files onto secondary storage. 5. Backing up files on nonvolatile media.</div>
+                <div class="ar"><strong>إدارة نظام الملفات:</strong> 1. إنشاء وحذف الملفات. 2. إنشاء وحذف الدلائل (المجلدات). 3. دعم العمليات الأساسية لمعالجة الملفات والدلائل. 4. تعيين الملفات على التخزين الثانوي. 5. النسخ الاحتياطي على وسائط غير متطايرة.</div>
+            </div>
+            <div class="bi-block">
+                <div class="en"><strong>Protection vs. Security:</strong> Protection controls access of processes/users to resources (authorized vs. unauthorized). Security defends the system against external and internal attacks (viruses, worms, DoS).</div>
+                <div class="ar"><strong>الحماية مقابل الأمان:</strong> الحماية (Protection) آلية للتحكم في وصول العمليات والمستخدمين للموارد (التمييز بين المصرح وغير المصرح). الأمان (Security) للدفاع ضد الهجمات الخارجية والداخلية (الفيروسات، الديدان، رفض الخدمة).</div>
+            </div>
+
+            <h3 id="t7">أنظمة الإدخال والإخراج (I/O Systems: Caching, Buffering, Spooling)</h3>
+            <div class="bi-block">
+                <div class="en"><strong>Caching:</strong> Transparently stores data in a high-speed component (Cache) so future requests are served faster (Memory, Disk, Web, Database caching).<br><strong>Buffering:</strong> Preloading data into a reserved memory area (buffer) to match speeds of two devices (e.g., fast CPU and slow disk).<br><strong>Spooling:</strong> Placing data in a temporary working area (queue/FIFO) for another program to process separately (e.g., Print spooling).</div>
+                <div class="ar"><strong>التخبئة (Caching):</strong> تخزين البيانات بشفافية في ذاكرة فائقة السرعة لتسريع الطلبات المستقبلية (ذاكرة، قرص، ويب، قواعد بيانات).<br><strong>التخزين المؤقت (Buffering):</strong> تحميل البيانات مسبقاً في منطقة محجوزة لمواءمة سرعات جهازين مختلفين (مثل معالج سريع وقرص بطيء).<br><strong>التخزين المتتابع (Spooling):</strong> وضع البيانات في طابور عمل مؤقت (FIFO) ليُعالجها برنامج آخر منفصل مثل الطباعة.</div>
+            </div>
+        </section>
+</div>
+<div class="page-section" data-page-index="2">
+<div class="part-banner">⚙️ خوارزمية FCFS — 5 أمثلة محلولة</div><section id="algo-fcfs" class="card">
+            <h2>1. خوارزمية من يأتي أولاً يُخدم أولاً (FCFS - First-Come, First-Served)</h2>
+<div class="os-vid-box"><h4>📺 فيديوهات شرح هذه الخوارزمية <span class="os-vid-badge">تعمل بدون إنترنت</span></h4><div class="os-vid-item"><div class="t">🎬 خوارزمية FCFS — شرح كامل (First Come First Served)</div><video controls preload="none" playsinline src="videos/01_fcfs.mp4"></video></div></div>
+
+            <div class="bi-block">
+                <div class="en"><strong>Explanation:</strong> The simplest CPU scheduling algorithm. Managed with a FIFO queue; the process requesting the CPU first gets it first. Average waiting time is often quite long.</div>
+                <div class="ar"><strong>الشرح:</strong> أبسط خوارزمية جدولة؛ تُدار بطابور FIFO حيث تحصل العملية التي تصل أولاً على المعالج أولاً. عيبها أن متوسط وقت الانتظار يكون طويلاً غالباً.</div>
+            </div>
+
+            <div class="qa-box">
+<div class="en" style="margin-bottom:0.75rem;"><h4>📖 Detailed Explanation &amp; Steps — FCFS Algorithm</h4><p><strong>Core Idea:</strong> <em>First-Come, First-Served (FCFS)</em> is the simplest CPU scheduling algorithm. It operates as a <strong>FIFO (First-In, First-Out)</strong> queue, allocating the CPU to the process that requests it or arrives in the ready queue first.</p><p><strong>Type:</strong> Non-preemptive — once a process acquires the CPU, it keeps it until execution completes.</p><ol class="step-list"><li><strong>Order:</strong> Sort processes by Arrival Time (AT) ascending.</li><li><strong>Execute:</strong> Draw the Gantt Chart starting with the first process. If no process is ready, add an Idle period.</li><li><strong>Calculate Times:</strong> <code>TAT = CT - AT</code> &nbsp;|&nbsp; <code>WT = TAT - BT</code> &nbsp;|&nbsp; <code>AWT = Sum(WT) / N</code></li></ol><p><strong>Pros &amp; Cons:</strong> Easy to understand and implement, but average waiting time is often very long when a long process precedes short ones (Convoy Effect).</p></div>
+<h4>📖 الشرح الكامل والخطوات التفصيلية لخوارزمية FCFS</h4>
+                <p><strong>الفكرة الأساسية:</strong> خوارزمية <em>First-Come, First-Served (FCFS)</em> هي أبسط خوارزمية جدولة لوحدة المعالجة المركزية (CPU). تعمل بمبدأ طابور <strong>FIFO (الداخل أولاً يخرج أولاً)</strong>، حيث يُخصص المعالج للعملية التي تطلبه أو تصل إلى قائمة الانتظار الجاهزة (Ready Queue) أولاً.</p>
+                <p><strong>النوع:</strong> غير استباقية (Non-preemptive) — بمجرد أن تحصل العملية على المعالج، تحتفظ به حتى تنهي تنفيذها بالكامل.</p>
+                <ol class="step-list">
+                    <li><strong>الترتيب:</strong> رتّب العمليات حسب وقت الوصول (Arrival Time - AT) من الأصغر إلى الأكبر.</li>
+                    <li><strong>التنفيذ:</strong> ارسم مخطط جانت (Gantt Chart) وابدأ بالعملية الأولى. إذا وصل المعالج لنقطة زمنية ولا توجد عملية جاهزة، أضف فترة خمول (Idle).</li>
+                    <li><strong>حساب الأوقات:</strong>
+                        <ul>
+                            <li>وقت الإكمال (Completion Time - <strong>CT</strong>): لحظة خروج العملية من المعالج.</li>
+                            <li>وقت الاستجابة / الكلي (Turnaround Time - <strong>TAT</strong>): <code>TAT = CT - AT</code></li>
+                            <li>وقت الانتظار (Waiting Time - <strong>WT</strong>): <code>WT = TAT - BT</code></li>
+                            <li>متوسط وقت الانتظار (<strong>AWT</strong>): مجموع <code>WT</code> ÷ عدد العمليات.</li>
+                        </ul>
+                    </li>
+                </ol>
+                <p><strong>الميزة والعيب:</strong> سهلة التنفيذ والفهم، لكن متوسط وقت الانتظار فيها غالباً ما يكون طويلاً جداً إذا سبقت عملية طويلة عدة عمليات قصيرة (تُعرف بظاهرة القافلة Convoy Effect).</p>
+            </div>
+
+            <div class="formula">TAT = CT - AT &nbsp;&nbsp;|&nbsp;&nbsp; WT = TAT - BT &nbsp;&nbsp;|&nbsp;&nbsp; AWT = Sum(WT) / N</div>
+
+            
+
+
+
+<div class="sim-box" id="sim-fcfs">
+    <h4>🧮 محاكي تفاعلي — FCFS (غيّر الأرقام وسيتغير الحل فوراً)</h4>
+    <div class="sim-controls">
+        <button class="sim-btn secondary" onclick="addProc('fcfs')">+ إضافة عملية</button>
+        <button class="sim-btn" onclick="calcFCFS()">احسب الحل</button>
+    </div>
+    <table class="sim-table" id="fcfs-input-table">
+        <thead><tr><th>Process</th><th>AT (وقت الوصول)</th><th>BT (وقت التنفيذ)</th><th>حذف</th></tr></thead>
+        <tbody></tbody>
+    </table>
+    <div class="sim-output" id="fcfs-output"></div>
+</div>
+
+<div class="example-box">
+                <h4>مثال 1 (وصول عند 0: P1, P2, P3)</h4>
+                <div class="gantt"><div class="gb" style="flex:24">P1<span>0-24</span></div><div class="gb" style="flex:3">P2<span>24-27</span></div><div class="gb" style="flex:3">P3<span>27-30</span></div></div>
+                <table><tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr><tr><td>P1</td><td>0</td><td>24</td><td>24</td><td>24</td><td>0</td></tr><tr><td>P2</td><td>0</td><td>3</td><td>27</td><td>27</td><td>24</td></tr><tr><td>P3</td><td>0</td><td>3</td><td>30</td><td>30</td><td>27</td></tr></table>
+                <div class="badge">AWT = (0 + 24 + 27) / 3 = 17 ms</div>
+            </div>
+            <div class="example-box">
+                <h4>مثال 2 (وصول عند 0 بترتيب: P2, P3, P1)</h4>
+                <div class="gantt"><div class="gb" style="flex:3">P2<span>0-3</span></div><div class="gb" style="flex:3">P3<span>3-6</span></div><div class="gb" style="flex:24">P1<span>6-30</span></div></div>
+                <table><tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr><tr><td>P2</td><td>0</td><td>3</td><td>3</td><td>3</td><td>0</td></tr><tr><td>P3</td><td>0</td><td>3</td><td>6</td><td>6</td><td>3</td></tr><tr><td>P1</td><td>0</td><td>24</td><td>30</td><td>30</td><td>6</td></tr></table>
+                <div class="badge">AWT = (0 + 3 + 6) / 3 = 3 ms</div>
+            </div>
+            <div class="example-box">
+                <h4>مثال 3 (أوقات وصول مختلفة: P0..P4)</h4>
+                <div class="gantt"><div class="gb">P0<span>0-3</span></div><div class="gb idle">Idle<span>3-5</span></div><div class="gb">P1<span>5-8</span></div><div class="gb">P2<span>8-15</span></div><div class="gb">P3<span>15-19</span></div><div class="gb">P4<span>19-21</span></div></div>
+                <table><tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr><tr><td>P0</td><td>0</td><td>3</td><td>3</td><td>3</td><td>0</td></tr><tr><td>P1</td><td>5</td><td>3</td><td>8</td><td>3</td><td>0</td></tr><tr><td>P2</td><td>6</td><td>7</td><td>15</td><td>9</td><td>2</td></tr><tr><td>P3</td><td>11</td><td>4</td><td>19</td><td>8</td><td>4</td></tr><tr><td>P4</td><td>12</td><td>2</td><td>21</td><td>9</td><td>7</td></tr></table>
+                <div class="badge">AWT = 13 / 5 = 2.6 ms</div>
+            </div>
+            <div class="example-box">
+                <h4>مثال 4 (مع مقاطعة Interrupt عند 10 لمدة 2ms)</h4>
+                <div class="gantt"><div class="gb">P2<span>0-3</span></div><div class="gb">P1<span>3-7</span></div><div class="gb">P5<span>7-9</span></div><div class="gb">P3<span>9-10</span></div><div class="gb int">INT<span>10-12</span></div><div class="gb">P4<span>12-17</span></div></div>
+                <table><tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr><tr><td>P1</td><td>1</td><td>4</td><td>7</td><td>6</td><td>2</td></tr><tr><td>P2</td><td>0</td><td>3</td><td>3</td><td>3</td><td>0</td></tr><tr><td>P3</td><td>3</td><td>1</td><td>10</td><td>7</td><td>6</td></tr><tr><td>P4</td><td>4</td><td>5</td><td>17</td><td>13</td><td>8</td></tr><tr><td>P5</td><td>2</td><td>2</td><td>9</td><td>7</td><td>5</td></tr></table>
+                <div class="badge">AWT = 21 / 5 = 4.2 ms</div>
+            </div>
+            <div class="example-box">
+                <h4>مثال 5 (أوقات وصول مختلفة: P1, P2, P3)</h4>
+                <div class="gantt"><div class="gb idle">Idle<span>0-1</span></div><div class="gb">P2<span>1-4</span></div><div class="gb">P1<span>4-7</span></div><div class="gb">P3<span>7-31</span></div></div>
+                <table><tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr><tr><td>P1</td><td>3</td><td>3</td><td>7</td><td>4</td><td>1</td></tr><tr><td>P2</td><td>1</td><td>3</td><td>4</td><td>3</td><td>0</td></tr><tr><td>P3</td><td>5</td><td>24</td><td>31</td><td>26</td><td>2</td></tr></table>
+                <div class="badge">AWT = 3 / 3 = 1 ms</div>
+            </div>
+        </section>
+</div>
+<div class="page-section" data-page-index="3">
+<div class="part-banner">⚙️ خوارزمية SJF — 5 أمثلة محلولة</div><section id="algo-sjf" class="card">
+            <h2>2. خوارزمية أقصر وظيفة أولاً (SJF - Shortest Job First)</h2>
+<div class="os-vid-box"><h4>📺 فيديوهات شرح هذه الخوارزمية <span class="os-vid-badge">تعمل بدون إنترنت</span></h4><div class="os-vid-item"><div class="t">🎬 خوارزمية SJF — شرح كامل (Shortest Job First)</div><video controls preload="none" playsinline src="videos/02_sjf_non_preemptive.mp4"></video></div><div class="os-vid-item"><div class="t">🎬 خوارزمية SJF الاستباقية (SRTF — SJF Preemptive)</div><video controls preload="none" playsinline src="videos/06_sjf_preemptive.mp4"></video></div></div>
+
+            <div class="bi-block">
+                <div class="en"><strong>Explanation:</strong> Assigns CPU to the process with the smallest next CPU burst. Provably optimal (minimum average waiting time). Difficulty: knowing the length of the next CPU burst.</div>
+                <div class="ar"><strong>الشرح:</strong> تُخصص المعالج للعملية ذات أقصر وقت تنفيذ تالي. تُعد الخوارزمية المثلى لأنها تعطي أقل متوسط انتظار، وصعوبتها تكمن في معرفة طول الطلب القادم مسبقاً.</div>
+            </div>
+
+            <div class="qa-box">
+<div class="en" style="margin-bottom:0.75rem;"><h4>📖 Detailed Explanation &amp; Steps — SJF Algorithm</h4><p><strong>Core Idea:</strong> <em>Shortest Job First (SJF)</em> assigns the CPU to the process with the <strong>smallest next CPU burst time (BT)</strong>. Ties are broken using FCFS.</p><p><strong>Two Types:</strong> <strong>Non-preemptive</strong> (runs to completion once started) and <strong>Preemptive (SRTF)</strong> (switches immediately if a newly arrived process has a shorter remaining time).</p><ol class="step-list"><li>Check all processes that have arrived (<code>AT &le; current time</code>).</li><li>Pick the process with the smallest <code>BT</code> (or remaining time).</li><li>Draw the Gantt Chart, then compute <code>CT</code>, <code>TAT = CT - AT</code>, <code>WT = TAT - BT</code>, and <code>AWT</code>.</li></ol><p><strong>Pros &amp; Cons:</strong> Provably <strong>optimal</strong> (minimum average waiting time), but knowing the exact length of the next CPU burst in advance is difficult.</p></div>
+<h4>📖 الشرح الكامل والخطوات التفصيلية لخوارزمية SJF</h4>
+                <p><strong>الفكرة الأساسية:</strong> ترتبط خوارزمية <em>Shortest Job First (SJF)</em> بطول وقت التنفيذ (Burst Time - BT) التالي لكل عملية. عندما يكون المعالج متاحاً، يُعطى للعملية التي تمتلك <strong>أصغر وقت تنفيذ</strong>. إذا تساوت عمليتان، تُستخدم FCFS لكسر التعادل.</p>
+                <p><strong>النوعان:</strong></p>
+                <ul>
+                    <li><strong>غير استباقية (Non-preemptive):</strong> عند بدء تنفيذ العملية لا تُقاطع حتى تنتهي، ثم نختار أقصر عملية من بين العمليات التي وصلت بالفعل.</li>
+                    <li><strong>استباقية (Preemptive / SRTF):</strong> في كل وحدة زمنية أو عند وصول عملية جديدة، نقارن الوقت المتبقي للعملية الجارية مع العملية الجديدة؛ إذا كانت الجديدة أقصر، يُسحب المعالج فوراً وتبدأ الجديدة.</li>
+                </ul>
+                <ol class="step-list">
+                    <li>تحقق في اللحظة الحالية من العمليات التي وصلت (<code>AT &le; الوقت الحالي</code>).</li>
+                    <li>اختر العملية ذات أصغر <code>BT</code> (أو أصغر وقت متبقٍ في النوع الاستباقي).</li>
+                    <li>ارسم مخطط جانت، ثم احسب <code>CT</code> و <code>TAT = CT - AT</code> و <code>WT = TAT - BT</code> و <code>AWT</code>.</li>
+                </ol>
+                <p><strong>الميزة والعيب:</strong> تُعد <strong>الأمثل (Optimal)</strong> لأنها تعطي أقل متوسط وقت انتظار ممكن لمجموعة معينة من العمليات، لكن الصعوبة الحقيقية هي عدم إمكانية معرفة طول طلب المعالج القادم بدقة مسبقاً.</p>
+            </div>
+
+            
+
+
+
+<div class="sim-box" id="sim-sjf">
+    <h4>🧮 محاكي تفاعلي — SJF (غيّر الأرقام أو النوع وسيتغير الحل فوراً)</h4>
+    <div class="sim-controls">
+        <label>النوع:</label>
+        <select class="sim-select" id="sjf-mode" onchange="calcSJF()">
+            <option value="nonpreemptive">غير استباقي (Non-Preemptive)</option>
+            <option value="preemptive">استباقي (Preemptive / SRTF)</option>
+        </select>
+        <button class="sim-btn secondary" onclick="addProc('sjf')">+ إضافة عملية</button>
+        <button class="sim-btn" onclick="calcSJF()">احسب الحل</button>
+    </div>
+    <table class="sim-table" id="sjf-input-table">
+        <thead><tr><th>Process</th><th>AT (وقت الوصول)</th><th>BT (وقت التنفيذ)</th><th>حذف</th></tr></thead>
+        <tbody></tbody>
+    </table>
+    <div class="sim-output" id="sjf-output"></div>
+</div>
+
+<div class="example-box">
+                <h4>مثال 1 (غير استباقي - وصول عند 0)</h4>
+                <div class="gantt"><div class="gb">P4<span>0-3</span></div><div class="gb">P1<span>3-9</span></div><div class="gb">P3<span>9-16</span></div><div class="gb">P2<span>16-24</span></div></div>
+                <table><tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr><tr><td>P1</td><td>0</td><td>6</td><td>9</td><td>9</td><td>3</td></tr><tr><td>P2</td><td>0</td><td>8</td><td>24</td><td>24</td><td>16</td></tr><tr><td>P3</td><td>0</td><td>7</td><td>16</td><td>16</td><td>9</td></tr><tr><td>P4</td><td>0</td><td>3</td><td>3</td><td>3</td><td>0</td></tr></table>
+                <div class="badge">AWT = 28 / 4 = 7 ms</div>
+            </div>
+            <div class="example-box">
+                <h4>مثال 2 (غير استباقي - أوقات مختلفة)</h4>
+                <div class="gantt"><div class="gb">P1<span>0-6</span></div><div class="gb">P4<span>6-9</span></div><div class="gb">P3<span>9-16</span></div><div class="gb">P2<span>16-24</span></div></div>
+                <table><tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr><tr><td>P1</td><td>0</td><td>6</td><td>6</td><td>6</td><td>0</td></tr><tr><td>P2</td><td>5</td><td>8</td><td>24</td><td>19</td><td>11</td></tr><tr><td>P3</td><td>4</td><td>7</td><td>16</td><td>12</td><td>5</td></tr><tr><td>P4</td><td>2</td><td>3</td><td>9</td><td>7</td><td>4</td></tr></table>
+                <div class="badge">AWT = 20 / 4 = 5 ms</div>
+            </div>
+            <div class="example-box">
+                <h4>مثال 3 (مع مقاطعة عند 10 لمدة 2ms)</h4>
+                <div class="gantt"><div class="gb">P2<span>0-3</span></div><div class="gb">P3<span>3-4</span></div><div class="gb">P5<span>4-6</span></div><div class="gb">P1<span>6-10</span></div><div class="gb int">INT<span>10-12</span></div><div class="gb">P4<span>12-17</span></div></div>
+                <table><tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr><tr><td>P1</td><td>1</td><td>4</td><td>10</td><td>9</td><td>5</td></tr><tr><td>P2</td><td>0</td><td>3</td><td>3</td><td>3</td><td>0</td></tr><tr><td>P3</td><td>3</td><td>1</td><td>4</td><td>1</td><td>0</td></tr><tr><td>P4</td><td>4</td><td>5</td><td>17</td><td>13</td><td>8</td></tr><tr><td>P5</td><td>2</td><td>2</td><td>6</td><td>4</td><td>2</td></tr></table>
+                <div class="badge">AWT = 15 / 5 = 3 ms</div>
+            </div>
+            <div class="example-box">
+                <h4>مثال 4 (استباقي Preemptive - 5 عمليات)</h4>
+                <div class="gantt"><div class="gb">P4<span>0-1</span></div><div class="gb">P2<span>1-3</span></div><div class="gb">P1<span>3-4</span></div><div class="gb">P2<span>4-6</span></div><div class="gb">P3<span>6-8</span></div><div class="gb">P5<span>8-11</span></div><div class="gb">P4<span>11-16</span></div></div>
+                <table><tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr><tr><td>P1</td><td>3</td><td>1</td><td>4</td><td>1</td><td>0</td></tr><tr><td>P2</td><td>1</td><td>4</td><td>6</td><td>5</td><td>1</td></tr><tr><td>P3</td><td>4</td><td>2</td><td>8</td><td>4</td><td>2</td></tr><tr><td>P4</td><td>0</td><td>6</td><td>16</td><td>16</td><td>10</td></tr><tr><td>P5</td><td>2</td><td>3</td><td>11</td><td>9</td><td>6</td></tr></table>
+                <div class="badge">AWT = 19 / 5 = 3.8 ms</div>
+            </div>
+            <div class="example-box">
+                <h4>مثال 5 (استباقي Preemptive - 4 عمليات)</h4>
+                <div class="gantt"><div class="gb">P1<span>0-20</span></div><div class="gb">P2<span>20-30</span></div><div class="gb">P3<span>30-40</span></div><div class="gb">P2<span>40-55</span></div><div class="gb">P4<span>55-70</span></div></div>
+                <table><tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr><tr><td>P1</td><td>0</td><td>20</td><td>20</td><td>20</td><td>0</td></tr><tr><td>P2</td><td>15</td><td>25</td><td>55</td><td>40</td><td>15</td></tr><tr><td>P3</td><td>30</td><td>10</td><td>40</td><td>10</td><td>0</td></tr><tr><td>P4</td><td>45</td><td>15</td><td>70</td><td>25</td><td>10</td></tr></table>
+                <div class="badge">AWT = 25 / 4 = 6.25 ms</div>
+            </div>
+        </section>
+</div>
+<div class="page-section" data-page-index="4">
+<div class="part-banner">⚙️ خوارزمية الأولوية Priority — 5 أمثلة محلولة</div><section id="algo-priority" class="card">
+            <h2>3. خوارزمية الأولوية (Priority Scheduling)</h2>
+<div class="os-vid-box"><h4>📺 فيديوهات شرح هذه الخوارزمية <span class="os-vid-badge">تعمل بدون إنترنت</span></h4><div class="os-vid-item"><div class="t">🎬 خوارزمية الأولوية غير الاستباقية (Priority Non-Preemptive)</div><video controls preload="none" playsinline src="videos/03_priority_non_preemptive.mp4"></video></div><div class="os-vid-item"><div class="t">🎬 الأولوية غير الاستباقية مع الخمول والمقاطعة (Idle & Interrupt)</div><video controls preload="none" playsinline src="videos/04_priority_idle_interrupt.mp4"></video></div><div class="os-vid-item"><div class="t">🎬 خوارزمية الأولوية الاستباقية (Priority Preemptive)</div><video controls preload="none" playsinline src="videos/05_priority_preemptive.mp4"></video></div></div>
+
+            <div class="bi-block">
+                <div class="en"><strong>Explanation:</strong> CPU is allocated to the highest-priority process (smaller number = higher priority). Major problem: <strong>Starvation</strong> (indefinite blocking), solved by <strong>Aging</strong> (gradually increasing priority of waiting processes).</div>
+                <div class="ar"><strong>الشرح:</strong> يُخصص المعالج للعملية ذات الأولوية الأعلى. مشكلتها الرئيسية هي <strong>التجويع (Starvation)</strong> أو الحظر غير المحدد، وحلها هو <strong>الشيخوخة/التقادم (Aging)</strong> برفع أولوية العمليات المنتظرة تدريجياً.</div>
+            </div>
+
+            <div class="qa-box">
+<div class="en" style="margin-bottom:0.75rem;"><h4>📖 Detailed Explanation &amp; Steps — Priority Scheduling</h4><p><strong>Core Idea:</strong> Each process is assigned a priority number, and the CPU is allocated to the <strong>highest-priority process</strong> (usually smaller number = higher priority). Equal priorities use FCFS.</p><p><strong>Two Types:</strong> <strong>Non-preemptive</strong> (new higher-priority process waits at head of queue) and <strong>Preemptive</strong> (CPU is taken away immediately if a higher-priority process arrives).</p><p><strong>Main Problem &amp; Solution:</strong> <strong>Starvation (Indefinite Blocking)</strong> leaves low-priority processes waiting indefinitely. Solved by <strong>Aging</strong> (gradually increasing the priority of long-waiting processes).</p></div>
+<h4>📖 الشرح الكامل والخطوات التفصيلية لخوارزمية الأولوية (Priority Scheduling)</h4>
+                <p><strong>الفكرة الأساسية:</strong> تُعطى كل عملية رقم أولوية (Priority)، ويُخصص المعالج للعملية ذات <strong>الأولوية الأعلى</strong> (القاعدة الشائعة: الرقم الأصغر يعني أولوية أعلى). عند تساوي الأولويات يُستخدم ترتيب FCFS.</p>
+                <p><strong>النوعان:</strong></p>
+                <ul>
+                    <li><strong>غير استباقية (Non-preemptive):</strong> تُوضع العملية الجديدة ذات الأولوية الأعلى في مقدمة طابور الانتظار ولا تُقاطع العملية الجارية.</li>
+                    <li><strong>استباقية (Preemptive):</strong> إذا وصلت عملية جديدة أولويتها أعلى من أولوية العملية الجارية حالياً، يُسحب المعالج منها فوراً وتبدأ العملية الجديدة.</li>
+                </ul>
+                <p><strong>المشكلة الرئيسية والحل:</strong></p>
+                <ul>
+                    <li><strong>التجويع (Starvation / Indefinite Blocking):</strong> بقاء العمليات ذات الأولوية المنخفضة منتظرة لفترة طويلة جداً بسبب التدفق المستمر لعمليات ذات أولوية أعلى.</li>
+                    <li><strong>الحل — الشيخوخة / التقادم (Aging):</strong> زيادة أولوية العمليات التي تنتظر في النظام لفترة طويلة تدريجياً حتى تحصل على المعالج.</li>
+                </ul>
+            </div>
+
+            
+
+
+
+<div class="sim-box" id="sim-priority">
+    <h4>🧮 محاكي تفاعلي — Priority (الرقم الأصغر = أولوية أعلى)</h4>
+    <div class="sim-controls">
+        <label>النوع:</label>
+        <select class="sim-select" id="pr-mode" onchange="calcPriority()">
+            <option value="nonpreemptive">غير استباقي (Non-Preemptive)</option>
+            <option value="preemptive">استباقي (Preemptive)</option>
+        </select>
+        <button class="sim-btn secondary" onclick="addProc('pr')">+ إضافة عملية</button>
+        <button class="sim-btn" onclick="calcPriority()">احسب الحل</button>
+    </div>
+    <table class="sim-table" id="pr-input-table">
+        <thead><tr><th>Process</th><th>Priority (الأولوية)</th><th>AT (الوصول)</th><th>BT (التنفيذ)</th><th>حذف</th></tr></thead>
+        <tbody></tbody>
+    </table>
+    <div class="sim-output" id="pr-output"></div>
+</div>
+
+<div class="example-box">
+                <h4>مثال 1 (غير استباقي - وصول عند 0)</h4>
+                <div class="gantt"><div class="gb">P2<span>0-1</span></div><div class="gb">P4<span>1-6</span></div><div class="gb">P1<span>6-16</span></div><div class="gb">P3<span>16-18</span></div></div>
+                <table><tr><th>Process</th><th>Pr</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr><tr><td>P1</td><td>3</td><td>0</td><td>10</td><td>16</td><td>16</td><td>6</td></tr><tr><td>P2</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td></tr><tr><td>P3</td><td>4</td><td>0</td><td>2</td><td>18</td><td>18</td><td>16</td></tr><tr><td>P4</td><td>2</td><td>0</td><td>5</td><td>6</td><td>6</td><td>1</td></tr></table>
+                <div class="badge">AWT = 23 / 4 = 5.75 ms</div>
+            </div>
+            <div class="example-box">
+                <h4>مثال 2 (غير استباقي - أوقات مختلفة)</h4>
+                <div class="gantt"><div class="gb idle">Idle<span>0-1</span></div><div class="gb">P2<span>1-2</span></div><div class="gb idle">Idle<span>2-3</span></div><div class="gb">P4<span>3-8</span></div><div class="gb">P3<span>8-10</span></div><div class="gb">P1<span>10-20</span></div></div>
+                <table><tr><th>Process</th><th>Pr</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr><tr><td>P1</td><td>7</td><td>8</td><td>10</td><td>20</td><td>12</td><td>2</td></tr><tr><td>P2</td><td>1</td><td>1</td><td>1</td><td>2</td><td>1</td><td>0</td></tr><tr><td>P3</td><td>11</td><td>4</td><td>2</td><td>10</td><td>6</td><td>4</td></tr><tr><td>P4</td><td>3</td><td>3</td><td>5</td><td>8</td><td>5</td><td>0</td></tr></table>
+                <div class="badge">AWT = 6 / 4 = 1.5 ms</div>
+            </div>
+            <div class="example-box">
+                <h4>مثال 3 (أولوية استباقية - 5 عمليات)</h4>
+                <div class="gantt"><div class="gb">P1<span>0-2</span></div><div class="gb">P3<span>2-3</span></div><div class="gb">P1<span>3-5</span></div><div class="gb">P2<span>5-8</span></div><div class="gb">P4<span>8-13</span></div><div class="gb">P5<span>13-15</span></div></div>
+                <table><tr><th>Process</th><th>Pr</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr><tr><td>P1</td><td>2</td><td>0</td><td>4</td><td>5</td><td>5</td><td>1</td></tr><tr><td>P2</td><td>3</td><td>1</td><td>3</td><td>8</td><td>7</td><td>4</td></tr><tr><td>P3</td><td>1</td><td>2</td><td>1</td><td>3</td><td>1</td><td>0</td></tr><tr><td>P4</td><td>5</td><td>3</td><td>5</td><td>13</td><td>10</td><td>5</td></tr><tr><td>P5</td><td>5</td><td>4</td><td>2</td><td>15</td><td>11</td><td>9</td></tr></table>
+                <div class="badge">AWT = 19 / 5 = 3.8 ms</div>
+            </div>
+            <div class="example-box">
+                <h4>مثال 4 (أولوية استباقية - 6 عمليات)</h4>
+                <div class="gantt"><div class="gb">P1<span>0-3</span></div><div class="gb">P4<span>3-4</span></div><div class="gb">P1<span>4-5</span></div><div class="gb">P6<span>5-6</span></div><div class="gb">P1<span>6-9</span></div><div class="gb">P3<span>9-12</span></div><div class="gb">P5<span>12-14</span></div><div class="gb">P2<span>14-19</span></div></div>
+                <table><tr><th>Process</th><th>Pr</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr><tr><td>P1</td><td>3</td><td>0</td><td>7</td><td>9</td><td>9</td><td>2</td></tr><tr><td>P2</td><td>7</td><td>1</td><td>5</td><td>19</td><td>18</td><td>13</td></tr><tr><td>P3</td><td>4</td><td>2</td><td>3</td><td>12</td><td>10</td><td>7</td></tr><tr><td>P4</td><td>2</td><td>3</td><td>1</td><td>4</td><td>1</td><td>0</td></tr><tr><td>P5</td><td>6</td><td>4</td><td>2</td><td>14</td><td>10</td><td>8</td></tr><tr><td>P6</td><td>1</td><td>5</td><td>1</td><td>6</td><td>1</td><td>0</td></tr></table>
+                <div class="badge">AWT = 30 / 6 = 5 ms</div>
+            </div>
+            <div class="example-box">
+                <h4>مثال 5 (أولوية استباقية - 7 عمليات)</h4>
+                <div class="gantt"><div class="gb">P1<span>0-5</span></div><div class="gb">P5<span>5-10</span></div><div class="gb">P7<span>10-11</span></div><div class="gb">P5<span>11-12</span></div><div class="gb">P1<span>12-15</span></div><div class="gb">P2<span>15-17</span></div><div class="gb">P3<span>17-21</span></div><div class="gb">P4<span>21-22</span></div><div class="gb">P6<span>22-27</span></div></div>
+                <table><tr><th>Process</th><th>Pr</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr><tr><td>P1</td><td>3</td><td>0</td><td>8</td><td>15</td><td>15</td><td>7</td></tr><tr><td>P2</td><td>4</td><td>1</td><td>2</td><td>17</td><td>16</td><td>14</td></tr><tr><td>P3</td><td>4</td><td>3</td><td>4</td><td>21</td><td>18</td><td>14</td></tr><tr><td>P4</td><td>5</td><td>4</td><td>1</td><td>22</td><td>18</td><td>17</td></tr><tr><td>P5</td><td>2</td><td>5</td><td>6</td><td>12</td><td>7</td><td>1</td></tr><tr><td>P6</td><td>6</td><td>6</td><td>5</td><td>27</td><td>21</td><td>16</td></tr><tr><td>P7</td><td>1</td><td>10</td><td>1</td><td>11</td><td>1</td><td>0</td></tr></table>
+                <div class="badge">AWT = 69 / 7 = 9.85 ms</div>
+            </div>
+        </section>
+</div>
+<div class="page-section" data-page-index="5">
+<div class="part-banner">⚙️ خوارزمية Round-Robin — 5 أمثلة محلولة</div><section id="algo-rr" class="card">
+            <h2>4. خوارزمية جولة روبن (Round-Robin - RR)</h2>
+<div class="os-vid-box"><h4>📺 فيديوهات شرح هذه الخوارزمية <span class="os-vid-badge">تعمل بدون إنترنت</span></h4><div class="os-vid-item"><div class="t">🎬 خوارزمية جولة روبن (Round Robin)</div><video controls preload="none" playsinline src="videos/07_round_robin.mp4"></video></div></div>
+
+            <div class="bi-block">
+                <div class="en"><strong>Explanation:</strong> Designed for timesharing systems. Each process gets a fixed time slice (Time Quantum) in a circular queue. If Time Quantum is very large, RR behaves like FCFS.</div>
+                <div class="ar"><strong>الشرح:</strong> مصممة لأنظمة المشاركة بالوقت؛ تُعطى كل عملية شريحة زمنية ثابتة (Time Quantum) بشكل دائري. إذا كان الكم الزمني كبيراً جداً، تتصرف الخوارزمية مثل FCFS.</div>
+            </div>
+
+            <div class="qa-box">
+<div class="en" style="margin-bottom:0.75rem;"><h4>📖 Detailed Explanation &amp; Steps — Round-Robin (RR)</h4><p><strong>Core Idea:</strong> Designed specifically for <strong>time-sharing systems</strong>. Similar to FCFS, but preemption is added using a small fixed unit of time called the <strong>Time Quantum / Time Slice (q)</strong>.</p><ol class="step-list"><li>The ready queue is treated as a circular FIFO queue.</li><li>Each process runs for at most <code>q</code> time units.</li><li>If unfinished, it is preempted; newly arrived processes enter the queue first, then the preempted process goes to the tail.</li><li>Repeat until done, then compute <code>CT</code>, <code>TAT = CT - AT</code>, <code>WT = TAT - BT</code>, and <code>AWT</code>.</li></ol><p><strong>Note:</strong> If the time quantum <code>q</code> is very large, Round-Robin behaves exactly like <strong>FCFS</strong>.</p></div>
+<h4>📖 الشرح الكامل والخطوات التفصيلية لخوارزمية Round-Robin (RR)</h4>
+                <p><strong>الفكرة الأساسية:</strong> صُممت خوارزمية <em>Round-Robin</em> خصيصاً لأنظمة <strong>المشاركة بالوقت (Time-sharing)</strong>. وهي تشبه FCFS لكن مع إضافة <strong>الاستباقية (Preemption)</strong> للتبديل بين العمليات باستخدام وحدة زمنية صغيرة ثابتة تُسمى <strong>الكم الزمني أو الشريحة الزمنية (Time Quantum / Time Slice - q)</strong>.</p>
+                <ol class="step-list">
+                    <li>يُعامل طابور الجاهزية (Ready Queue) كطابور دائري.</li>
+                    <li>يأخذ المعالج العملية الموجودة في مقدمة الطابور وينفذها لمدة أقصاها <code>q</code>.</li>
+                    <li>إذا انتهت العملية خلال <code>q</code> أو قبله، تخرج من النظام. أما إذا تبقى لها وقت، تُقاطع وتُضاف العمليات التي وصلت خلال تلك الفترة أولاً ثم تعود العملية المقاطعة إلى نهاية الطابور.</li>
+                    <li>تُكرر الخطوات حتى تنتهي جميع العمليات، ثم يُحسب <code>CT</code> و <code>TAT = CT - AT</code> و <code>WT = TAT - BT</code> و <code>AWT</code>.</li>
+                </ol>
+                <p><strong>ملاحظة هامة:</strong> إذا كان الكم الزمني <code>q</code> كبيراً جداً، فإن خوارزمية Round-Robin تتصرف تماماً مثل خوارزمية <strong>FCFS</strong>.</p>
+            </div>
+
+            
+
+
+
+<div class="sim-box" id="sim-rr">
+    <h4>🧮 محاكي تفاعلي — Round-Robin (غيّر q أو الأرقام وسيتغير الحل فوراً)</h4>
+    <div class="sim-controls">
+        <label>Time Quantum (q):</label>
+        <input type="number" id="rr-quantum" class="sim-input num" value="4" min="1" oninput="calcRR()">
+        <button class="sim-btn secondary" onclick="addProc('rr')">+ إضافة عملية</button>
+        <button class="sim-btn" onclick="calcRR()">احسب الحل</button>
+    </div>
+    <table class="sim-table" id="rr-input-table">
+        <thead><tr><th>Process</th><th>AT (وقت الوصول)</th><th>BT (وقت التنفيذ)</th><th>حذف</th></tr></thead>
+        <tbody></tbody>
+    </table>
+    <div class="sim-output" id="rr-output"></div>
+</div>
+
+<div class="example-box">
+                <h4>مثال 1 (وصول عند 0، q = 4)</h4>
+                <div class="gantt"><div class="gb">P1<span>0-4</span></div><div class="gb">P2<span>4-7</span></div><div class="gb">P3<span>7-10</span></div><div class="gb">P1<span>10-30</span></div></div>
+                <table><tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr><tr><td>P1</td><td>0</td><td>24</td><td>30</td><td>30</td><td>6</td></tr><tr><td>P2</td><td>0</td><td>3</td><td>7</td><td>7</td><td>4</td></tr><tr><td>P3</td><td>0</td><td>3</td><td>10</td><td>10</td><td>7</td></tr></table>
+                <div class="badge">AWT = 17 / 3 = 5.6 ms</div>
+            </div>
+            <div class="example-box">
+                <h4>مثال 2 (أوقات مختلفة، q = 2)</h4>
+                <div class="gantt"><div class="gb">P1<span>0-2</span></div><div class="gb">P2<span>2-4</span></div><div class="gb">P3<span>4-5</span></div><div class="gb">P4<span>5-7</span></div><div class="gb">P5<span>7-9</span></div><div class="gb">P1<span>9-11</span></div><div class="gb">P2<span>11-12</span></div><div class="gb">P5<span>12-13</span></div><div class="gb">P1<span>13-14</span></div></div>
+                <table><tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr><tr><td>P1</td><td>0</td><td>5</td><td>14</td><td>14</td><td>9</td></tr><tr><td>P2</td><td>1</td><td>3</td><td>12</td><td>11</td><td>8</td></tr><tr><td>P3</td><td>2</td><td>1</td><td>5</td><td>3</td><td>2</td></tr><tr><td>P4</td><td>3</td><td>2</td><td>7</td><td>4</td><td>2</td></tr><tr><td>P5</td><td>4</td><td>3</td><td>13</td><td>9</td><td>6</td></tr></table>
+                <div class="badge">AWT = 27 / 5 = 5.4 ms</div>
+            </div>
+            <div class="example-box">
+                <h4>مثال 3 (أوقات مختلفة، q = 4)</h4>
+                <div class="gantt"><div class="gb">P1<span>0-4</span></div><div class="gb">P3<span>4-6</span></div><div class="gb">P4<span>6-7</span></div><div class="gb">P5<span>7-11</span></div><div class="gb">P2<span>11-15</span></div><div class="gb">P5<span>15-17</span></div><div class="gb">P2<span>17-18</span></div></div>
+                <table><tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr><tr><td>P1</td><td>0</td><td>4</td><td>4</td><td>4</td><td>0</td></tr><tr><td>P2</td><td>5</td><td>5</td><td>18</td><td>13</td><td>8</td></tr><tr><td>P3</td><td>2</td><td>2</td><td>6</td><td>4</td><td>2</td></tr><tr><td>P4</td><td>3</td><td>1</td><td>7</td><td>4</td><td>3</td></tr><tr><td>P5</td><td>4</td><td>6</td><td>17</td><td>13</td><td>7</td></tr></table>
+                <div class="badge">AWT = 20 / 5 = 4 ms</div>
+            </div>
+            <div class="example-box">
+                <h4>مثال 4 (مع مقاطعة عند 6 لمدة 3ms، q = 5)</h4>
+                <div class="gantt"><div class="gb">P3<span>0-5</span></div><div class="gb">P1<span>5-6</span></div><div class="gb int">INT<span>6-9</span></div><div class="gb">P1<span>9-13</span></div><div class="gb">P2<span>13-18</span></div><div class="gb">P4<span>18-22</span></div><div class="gb">P3<span>22-25</span></div><div class="gb">P2<span>25-33</span></div></div>
+                <table><tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr><tr><td>P1</td><td>2</td><td>5</td><td>13</td><td>11</td><td>6</td></tr><tr><td>P2</td><td>3</td><td>13</td><td>33</td><td>30</td><td>17</td></tr><tr><td>P3</td><td>0</td><td>8</td><td>25</td><td>25</td><td>17</td></tr><tr><td>P4</td><td>5</td><td>4</td><td>22</td><td>17</td><td>14</td></tr></table>
+                <div class="badge">AWT = 54 / 4 = 13.5 ms</div>
+            </div>
+            <div class="example-box">
+                <h4>مثال 5 (6 عمليات، q = 3)</h4>
+                <div class="gantt"><div class="gb">P1<span>0-3</span></div><div class="gb">P2<span>3-6</span></div><div class="gb">P3<span>6-9</span></div><div class="gb">P4<span>9-10</span></div><div class="gb">P5<span>10-12</span></div><div class="gb">P6<span>12-13</span></div><div class="gb">P1<span>13-16</span></div><div class="gb">P2<span>16-18</span></div><div class="gb">P1<span>18-19</span></div></div>
+                <table><tr><th>Process</th><th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr><tr><td>P1</td><td>0</td><td>7</td><td>19</td><td>19</td><td>12</td></tr><tr><td>P2</td><td>1</td><td>5</td><td>18</td><td>17</td><td>12</td></tr><tr><td>P3</td><td>2</td><td>3</td><td>9</td><td>7</td><td>4</td></tr><tr><td>P4</td><td>3</td><td>1</td><td>10</td><td>7</td><td>6</td></tr><tr><td>P5</td><td>4</td><td>2</td><td>12</td><td>8</td><td>6</td></tr><tr><td>P6</td><td>5</td><td>1</td><td>13</td><td>8</td><td>7</td></tr></table>
+                <div class="badge">AWT = 47 / 6 = 7.83 ms</div>
+            </div>
+        </section>
+</div>
+<div class="page-section" data-page-index="6">
+<div id="part4" class="part-banner">4️⃣ الجزء الرابع: الجمود / الطريق المسدود (Deadlocks)</div>
+
+        <section class="card">
+            <h3 id="d1">مفهوم الجمود وشروطه الأربعة (Deadlock &amp; 4 Necessary Conditions)</h3>
+            <div class="bi-block">
+                <div class="en"><strong>Deadlock:</strong> A situation where a set of processes are blocked because multiple processes compete for a limited number of resources. Each waits for a resource held by another waiting process.</div>
+                <div class="ar"><strong>الجمود (Deadlock):</strong> حالة يتم فيها حظر مجموعة من العمليات بسبب التنافس على عدد محدود من الموارد، حيث تنتظر كل عملية مورداً تحتفظ به عملية انتظار أخرى.</div>
+            </div>
+            <div class="bi-block">
+                <div class="en"><strong>Four Conditions:</strong><br>1. <strong>Mutual Exclusion:</strong> At least one non-sharable resource.<br>2. <strong>Hold and Wait:</strong> Holding at least one resource while waiting for others.<br>3. <strong>No Preemption:</strong> Resources released only voluntarily.<br>4. <strong>Circular Wait:</strong> P0 waits for P1, P1 for P2, ..., Pn for P0.</div>
+                <div class="ar"><strong>الشروط الأربعة:</strong><br>1. <strong>الاستبعاد المتبادل:</strong> مورد واحد على الأقل غير قابل للمشاركة.<br>2. <strong>الاحتجاز والانتظار:</strong> تحتفظ العملية بمورد وتنتظر موارد أخرى.<br>3. <strong>عدم الاستباق (لا شفعة):</strong> تحرير المورد يتم طوعاً فقط.<br>4. <strong>الانتظار الدائري:</strong> P0 تنتظر P1، وP1 تنتظر P2... وPn تنتظر P0.</div>
+            </div>
+
+            <h3 id="d2">مخطط تخصيص الموارد (Resource-Allocation Graph - RAG)</h3>
+<div class="os-vid-box"><h4>📺 فيديوهات شرح هذه الخوارزمية <span class="os-vid-badge">تعمل بدون إنترنت</span></h4><div class="os-vid-item"><div class="t">🎬 مخطط تخصيص الموارد والجمود (Resource-Allocation Graph & Deadlock)</div><video controls preload="none" playsinline src="videos/08_rag_deadlock.mp4"></video></div></div>
+
+            <div class="bi-block">
+                <div class="en"><strong>Components:</strong> Process (P - circle), Resource (R - rectangle), Instance (dot inside R), Request arrow (P → R), Allocate arrow (R → P).<br><strong>Example from PDF (Page 4):</strong><br>Q1: Resources = R1, R2, R3, R4 (4)<br>Q2: Processes = P1, P2, P3 (3)<br>Q3: Total Instances = 7<br>Q4: R1, R2, R3 allocated; R4 free<br>Q5: Cycle = &lt;P1→R1→P2→R3→P3→R2→P1&gt;<br>Q6: Deadlock = Yes</div>
+                <div class="ar"><strong>المكونات:</strong> العملية (P - دائرة)، المورد (R - مستطيل)، المثيل/النسخة (نقطة داخل R)، سهم الطلب (P → R)، سهم التخصيص (R → P).<br><strong>حل مثال الملزمة (ص 4):</strong><br>س1: الموارد = R1, R2, R3, R4<br>س2: العمليات = P1, P2, P3<br>س3: إجمالي النسخ = 7 نسخ<br>س4: R1, R2, R3 مخصصة؛ R4 حرة<br>س5: الدورة = &lt;P1→R1→P2→R3→P3→R2→P1&gt;<br>س6: هل يوجد جمود؟ نعم.</div>
+            </div>
+
+            <h3 id="d3">طرق التعامل مع الجمود والوقاية منه (Handling &amp; Prevention)</h3>
+            <div class="bi-block">
+                <div class="en"><strong>3 Handling Methods:</strong> 1. Prevent or Avoid deadlocks. 2. Allow, detect, and recover (kill process). 3. Ignore the problem.<br><strong>Prevention:</strong> Break at least one of the 4 conditions: make resources sharable (read-only files), request all resources before execution, allow preemption/release, or impose total ordering on resources.</div>
+                <div class="ar"><strong>طرق التعامل الثلاث:</strong> 1. منع أو تجنب الجمود. 2. السماح بالجمود ثم اكتشافه واسترداده (إنهاء العملية). 3. تجاهل المشكلة.<br><strong>الوقاية (Prevention):</strong> كسر شرط واحد على الأقل: جعل الموارد قابلة للمشاركة (ملفات القراءة فقط)، طلب جميع الموارد قبل التنفيذ، تحرير الموارد المحتجزة عند الطلب الجديد، أو ترتيب أنواع الموارد تصاعدياً.</div>
+            </div>
+        </section>
+</div>
+<div class="page-section" data-page-index="7">
+<div class="part-banner">⚙️ خوارزمية المصرفي + طلب الموارد — 5 أمثلة محلولة</div><section id="algo-banker" class="card">
+            <h2>خوارزمية بانكر / المصرفي + طلب الموارد (Banker's Algorithm)</h2>
+<div class="os-vid-box"><h4>📺 فيديوهات شرح هذه الخوارزمية <span class="os-vid-badge">تعمل بدون إنترنت</span></h4><div class="os-vid-item"><div class="t">🎬 خوارزمية المصرفي — حالة آمنة (Safe State)</div><video controls preload="none" playsinline src="videos/11_banker_safe.mp4"></video></div><div class="os-vid-item"><div class="t">🎬 خوارزمية المصرفي — حالة غير آمنة (Not Safe State)</div><video controls preload="none" playsinline src="videos/10_banker_not_safe.mp4"></video></div><div class="os-vid-item"><div class="t">🎬 خوارزمية المصرفي مع طلب موارد (Banker's + Request — Safe)</div><video controls preload="none" playsinline src="videos/09_banker_request.mp4"></video></div></div>
+
+            <div class="bi-block">
+                <div class="en"><strong>Data Structures:</strong> Available (1D vector, m), Max (n×m), Allocation (n×m), Need (n×m = Max - Allocation).<br><strong>2 Sub-algorithms:</strong> Safety Algorithm &amp; Resource-Request Algorithm.</div>
+                <div class="ar"><strong>هياكل البيانات:</strong> المتاح (Available)، الحد الأقصى (Max)، التخصيص (Allocation)، الحاجة (Need = Max - Allocation).<br><strong>الخوارزميتان:</strong> خوارزمية السلامة (Safety) وخوارزمية طلب الموارد (Resource-Request).</div>
+            </div>
+
+            <div class="qa-box">
+<div class="en" style="margin-bottom:0.75rem;"><h4>📖 Detailed Explanation &amp; Steps — Banker's Algorithm</h4><p><strong>Goal:</strong> A <strong>deadlock avoidance</strong> algorithm ensuring the system never enters an unsafe state.</p><p><strong>Four Data Structures:</strong> <code>Available</code> (1D vector, length m), <code>Max</code> (n×m), <code>Allocation</code> (n×m), and <code>Need = Max - Allocation</code> (n×m).</p><p><strong>1. Safety Algorithm:</strong> Initialize <code>Work = Available</code>, <code>Finish[i] = false</code>. Find <code>i</code> with <code>Finish[i] == false</code> and <code>Need[i] &le; Work</code>. Set <code>Work += Allocation[i]</code>, <code>Finish[i] = true</code>. Repeat. If all are true, the system is <strong>Safe</strong>.</p><p><strong>2. Resource-Request Algorithm:</strong> Check <code>Request &le; Need</code> (else Error), then <code>Request &le; Available</code> (else Wait). Pretend to allocate (<code>Available -= Request</code>, <code>Allocation += Request</code>, <code>Need -= Request</code>), then run Safety Algorithm. Grant if safe; otherwise restore old state.</p></div>
+<h4>📖 الشرح الكامل والخطوات التفصيلية لخوارزمية المصرفي (Banker's Algorithm)</h4>
+                <p><strong>الهدف:</strong> خوارزمية <strong>لتجنب الجمود (Deadlock Avoidance)</strong> تضمن أن النظام لن يدخل أبداً في حالة غير آمنة قد تؤدي إلى طريق مسدود.</p>
+                <p><strong>هياكل البيانات الأربعة (n = عدد العمليات، m = عدد أنواع الموارد):</strong></p>
+                <ul>
+                    <li><strong>Available:</strong> مصفوفة أحادية البعد (طولها <code>m</code>) توضح عدد النسخ المتاحة حالياً من كل مورد.</li>
+                    <li><strong>Max:</strong> مصفوفة (<code>n × m</code>) توضح الحد الأقصى الذي قد تطلبه كل عملية من كل مورد.</li>
+                    <li><strong>Allocation:</strong> مصفوفة (<code>n × m</code>) توضح الموارد المخصصة حالياً لكل عملية.</li>
+                    <li><strong>Need:</strong> مصفوفة (<code>n × m</code>) توضح الموارد المتبقية التي تحتاجها كل عملية لإكمال مهمتها: <code>Need[i, j] = Max[i, j] - Allocation[i, j]</code>.</li>
+                </ul>
+                <p><strong>أولاً — خوارزمية السلامة (Safety Algorithm):</strong></p>
+                <ol class="step-list">
+                    <li>هيّئ <code>Work = Available</code> و <code>Finish[i] = false</code> لجميع العمليات.</li>
+                    <li>ابحث عن عملية <code>i</code> يكون فيها <code>Finish[i] == false</code> و <code>Need[i] &le; Work</code>.</li>
+                    <li>إذا وجدت، نفّذها وحدّث: <code>Work = Work + Allocation[i]</code> و <code>Finish[i] = true</code> ثم عد للخطوة 2.</li>
+                    <li>إذا أصبحت <code>Finish[i] == true</code> لجميع العمليات، فإن النظام في <strong>حالة آمنة (Safe State)</strong> ويوجد تسلسل آمن (Safe Sequence).</li>
+                </ol>
+                <p><strong>ثانياً — خوارزمية طلب الموارد (Resource-Request Algorithm):</strong></p>
+                <ol class="step-list">
+                    <li>تحقق أن <code>Request<sub>i</sub> &le; Need<sub>i</sub></code> (وإلا يُرفع خطأ <em>Error</em> لأن العملية تجاوزت حدها الأقصى).</li>
+                    <li>تحقق أن <code>Request<sub>i</sub> &le; Available</code> (وإلا تنتظر العملية <em>Wait</em> لأن الموارد غير متوفرة حالياً).</li>
+                    <li><strong>التخصيص الافتراضي:</strong> عدّل القيم مؤقتاً:<br><code>Available = Available - Request<sub>i</sub></code> &nbsp;|&nbsp; <code>Allocation<sub>i</sub> = Allocation<sub>i</sub> + Request<sub>i</sub></code> &nbsp;|&nbsp; <code>Need<sub>i</sub> = Need<sub>i</sub> - Request<sub>i</sub></code></li>
+                    <li>شغّل خوارزمية السلامة: إذا كانت الحالة <strong>آمنة</strong> يُمنح الطلب فعلياً، وإذا كانت <strong>غير آمنة</strong> يُرفض وتُستعاد الحالة القديمة.</li>
+                </ol>
+            </div>
+
+            <div class="formula">Need = Max - Allocation &nbsp;&nbsp;|&nbsp;&nbsp; Check: Request &le; Need &amp; Request &le; Available</div>
+
+            
+
+
+
+<div class="sim-box" id="sim-banker">
+    <h4>🧮 محاكي تفاعلي — خوارزمية المصرفي Banker's + طلب الموارد</h4>
+    <div class="sim-controls">
+        <label>العمليات (n):</label>
+        <input type="number" id="bk-n" class="sim-input num" value="5" min="1" max="8" onchange="initBankerInputs()">
+        <label>الموارد (m):</label>
+        <input type="number" id="bk-m" class="sim-input num" value="3" min="1" max="5" onchange="initBankerInputs()">
+        <button class="sim-btn" onclick="calcBanker()">احسب الأمان</button>
+    </div>
+    <div id="banker-inputs"></div>
+    <div class="sim-controls" style="margin-top:0.8rem; padding-top:0.7rem; border-top:1px dashed #94a3b8;">
+        <label>طلب موارد إضافية (اختياري) من:</label>
+        <select class="sim-select" id="bk-req-p"></select>
+        <span id="bk-req-vec" style="display:inline-flex; gap:0.3rem; direction:ltr;"></span>
+        <button class="sim-btn secondary" onclick="calcBankerRequest()">فحص الطلب</button>
+    </div>
+    <div class="sim-output" id="banker-output"></div>
+</div>
+
+<div class="example-box">
+                <h4>مثال 1 (شامل: Need + Safe State + Request (1,0,2) by P1)</h4>
+                <table><tr><th>P</th><th>Alloc (A B C)</th><th>Max (A B C)</th><th>Need (A B C)</th><th>Available</th></tr><tr><td>P0</td><td>0 1 0</td><td>7 5 3</td><td>7 4 3</td><td rowspan="5"><strong>3 3 2</strong></td></tr><tr><td>P1</td><td>2 0 0</td><td>3 2 2</td><td>1 2 2</td></tr><tr><td>P2</td><td>3 0 2</td><td>9 0 2</td><td>6 0 0</td></tr><tr><td>P3</td><td>2 1 1</td><td>2 2 2</td><td>0 1 1</td></tr><tr><td>P4</td><td>0 0 2</td><td>4 3 3</td><td>4 3 1</td></tr></table>
+                <ol class="step-list">
+                    <li><strong>الحالة الأمنية:</strong> <span class="badge safe">آمن بالتسلسل &lt;P1, P3, P4, P0, P2&gt;</span></li>
+                    <li><strong>طلب (1,0,2) من P1:</strong> تصبح Available=(2,3,0)، Alloc(P1)=(3,0,2)، Need(P1)=(0,2,0). <span class="badge safe">مقبول وآمن &lt;P1, P3, P4, P0, P2&gt;</span></li>
+                </ol>
+            </div>
+            <div class="example-box">
+                <h4>مثال 2 (طلبات مختلفة على نفس الجدول)</h4>
+                <ol class="step-list">
+                    <li><strong>طلب (4,3,2) من P1:</strong> يتجاوز Need(1,2,2). <span class="badge unsafe">مرفوض - Error</span></li>
+                    <li><strong>طلب (3,3,0) من P4:</strong> Available تصبح (0,0,2) ولا توجد عملية يمكن تنفيذها. <span class="badge unsafe">مرفوض - غير آمن</span></li>
+                    <li><strong>طلب (0,2,0) من P0:</strong> Available=(3,1,2). <span class="badge safe">مقبول وآمن &lt;P3, P1, P2, P0, P4&gt;</span></li>
+                </ol>
+            </div>
+            <div class="example-box">
+                <h4>مثال 3 (4 موارد A, B, C, D)</h4>
+                <table><tr><th>P</th><th>Alloc (ABCD)</th><th>Max (ABCD)</th><th>Need (ABCD)</th><th>Available</th></tr><tr><td>P0</td><td>2 0 0 1</td><td>4 2 1 1</td><td>2 2 1 0</td><td rowspan="5"><strong>3 3 2 1</strong></td></tr><tr><td>P1</td><td>3 1 2 1</td><td>5 2 5 2</td><td>2 1 3 1</td></tr><tr><td>P2</td><td>2 1 0 3</td><td>2 3 1 6</td><td>0 2 1 3</td></tr><tr><td>P3</td><td>1 3 1 2</td><td>1 4 2 4</td><td>0 1 1 2</td></tr><tr><td>P4</td><td>1 4 3 2</td><td>3 6 6 5</td><td>2 2 3 3</td></tr></table>
+                <div class="badge safe">آمن بالتسلسل &lt;P0, P3, P4, P1, P2&gt;</div>
+            </div>
+            <div class="example-box">
+                <h4>مثال 4 (X, Y, Z وطلبين P3 و P0)</h4>
+                <table><tr><th>P</th><th>Alloc (XYZ)</th><th>Max (XYZ)</th><th>Need (XYZ)</th><th>Available</th></tr><tr><td>P0</td><td>0 1 3</td><td>2 1 4</td><td>2 0 1</td><td rowspan="5"><strong>2 2 1</strong></td></tr><tr><td>P1</td><td>3 2 1</td><td>7 5 1</td><td>4 3 0</td></tr><tr><td>P2</td><td>1 0 3</td><td>4 5 7</td><td>3 5 4</td></tr><tr><td>P3</td><td>3 2 7</td><td>3 5 7</td><td>0 3 0</td></tr><tr><td>P4</td><td>1 4 3</td><td>6 5 3</td><td>5 1 0</td></tr></table>
+                <ol class="step-list">
+                    <li><strong>الحالة الأمنية:</strong> <span class="badge safe">آمن بالتسلسل &lt;P0, P3, P4, P1, P2&gt;</span></li>
+                    <li><strong>طلب (1,0,1) من P3:</strong> <span class="badge unsafe">خطأ - مرفوض</span> | <strong>طلب (2,0,0) من P0:</strong> <span class="badge safe">مقبول وآمن &lt;P0, P3, P1, P2, P4&gt;</span></li>
+                </ol>
+            </div>
+            <div class="example-box">
+                <h4>مثال 5 (حالة غير آمنة وطلب مرفوض)</h4>
+                <table><tr><th>P</th><th>Alloc (ABC)</th><th>Max (ABC)</th><th>Need (ABC)</th><th>Available</th></tr><tr><td>P0</td><td>1 3 0</td><td>6 3 0</td><td>5 0 0</td><td rowspan="5"><strong>0 1 2</strong></td></tr><tr><td>P1</td><td>2 1 1</td><td>4 3 1</td><td>2 2 0</td></tr><tr><td>P2</td><td>5 1 2</td><td>7 1 2</td><td>2 0 0</td></tr><tr><td>P3</td><td>2 2 1</td><td>3 2 1</td><td>1 0 0</td></tr><tr><td>P4</td><td>0 2 2</td><td>1 3 3</td><td>1 1 1</td></tr></table>
+                <div class="badge unsafe">النظام غير آمن (NOT Safe) وطلب (3,4,1) من P3 مرفوض</div>
+            </div>
+        </section>
+</div>
+<div class="page-section" data-page-index="8">
+
+<div id="part5" class="part-banner">5️⃣ إدارة الذاكرة (Memory Management — نظري)</div>
+<section class="card">
+    <h3 id="m1">ربط العنوان، سجلات القاعدة والحد، ووحدة MMU</h3>
+    <div class="bi-block">
+        <div class="en"><strong>Logical vs. Physical Address:</strong> Logical (virtual) address is generated by the CPU. Physical address is seen by the memory unit. Mapped by <strong>MMU (Memory Management Unit)</strong> using the relocation (base) register.</div>
+        <div class="ar"><strong>العنوان المنطقي مقابل الفعلي:</strong> العنوان المنطقي (الافتراضي) يولّده المعالج (CPU)، والفعلي تراه وحدة الذاكرة. التحويل بينهما يتم عبر <strong>وحدة إدارة الذاكرة (MMU)</strong> باستخدام سجل النقل (Relocation Register).</div>
+    </div>
+    <div class="formula">Physical Address = Logical Address + Relocation Register (MMU)<br>مثال الملزمة: 375 + 15000 = 15375 &nbsp;|&nbsp; مثال PDF: 346 + 14000 = 14346</div>
+
+    <h3 id="m2">التحميل الديناميكي والتجزئة (Dynamic Loading &amp; Fragmentation)</h3>
+    <div class="bi-block">
+        <div class="en"><strong>Dynamic Loading:</strong> Routine is not loaded until called. All routines are kept on disk in relocatable format.<br><strong>External Fragmentation:</strong> Free memory scattered in small non-contiguous holes; reduced by <strong>Compaction (defragmentation)</strong>.<br><strong>Internal Fragmentation:</strong> Allocated memory slightly larger than requested; wasted space inside a partition.</div>
+        <div class="ar"><strong>التحميل الديناميكي:</strong> لا يُحمّل الروتين حتى يُستدعى، وتُحفظ الروتينات على القرص بصيغة قابلة للنقل.<br><strong>التجزئة الخارجية:</strong> تشتت الذاكرة الحرة في فراغات صغيرة غير متجاورة، وتُقلل بالضغط (Compaction).<br><strong>التجزئة الداخلية:</strong> الذاكرة المخصصة أكبر قليلاً من المطلوبة، مما يهدر مساحة داخل القسم.</div>
+    </div>
+
+    <h3 id="m3">التقسيم (Segmentation) والترحيل (Paging)</h3>
+    <div class="bi-block">
+        <div class="en"><strong>Segmentation:</strong> Divides process into <strong>variable-sized</strong> segments. Logical address = (Segment Number s, Offset d). Segment table has Base &amp; Limit. If d &lt; Limit → valid, else error.<br><strong>Paging:</strong> Divides process into equal-sized <strong>pages</strong> and RAM into equal-sized <strong>frames</strong> (page size = frame size). Page table maps page numbers to frame numbers. Avoids external fragmentation.</div>
+        <div class="ar"><strong>التقسيم (Segmentation):</strong> يقسم العملية إلى مقاطع <strong>متغيرة الحجم</strong>. العنوان المنطقي = (رقم المقطع s، الإزاحة d). جدول المقاطع يحتوي Base و Limit.<br><strong>الترحيل (Paging):</strong> يقسم العملية لصفحات متساوية والذاكرة لإطارات متساوية (حجم الصفحة = حجم الإطار). جدول الصفحات يربط رقم الصفحة برقم الإطار ويتجنب التجزئة الخارجية.</div>
+    </div>
+</section>
+
+</div>
+<div class="page-section" data-page-index="9">
+
+<div class="part-banner">⚙️ خوارزميات تخصيص الذاكرة (First-Fit, Best-Fit, Worst-Fit) — 5 أمثلة محلولة</div>
+<section id="algo-memfit" class="card">
+    <div class="bi-block">
+        <div class="en"><strong>First-Fit:</strong> Allocate the first hole big enough. <strong>Best-Fit:</strong> Allocate the smallest hole big enough. <strong>Worst-Fit:</strong> Allocate the largest hole.</div>
+        <div class="ar"><strong>First-Fit:</strong> تخصيص أول فتحة حرة تكفي العملية. <strong>Best-Fit:</strong> تخصيص أصغر فتحة تكفي العملية. <strong>Worst-Fit:</strong> تخصيص أكبر فتحة موجودة.</div>
+    </div>
+
+            <div class="qa-box">
+<div class="en" style="margin-bottom:0.75rem;"><h4>📖 Detailed Explanation &amp; Steps — Dynamic Storage Allocation</h4><p><strong>Problem:</strong> How to satisfy a process request of size <code>n</code> from a list of free memory holes?</p><ol class="step-list"><li><strong>First-Fit:</strong> Allocate the <strong>first hole</strong> big enough. Fast since it stops searching at the first match.</li><li><strong>Best-Fit:</strong> Search the entire list and allocate the <strong>smallest hole</strong> big enough. Leaves the smallest leftover hole.</li><li><strong>Worst-Fit:</strong> Search the entire list and allocate the <strong>largest hole</strong>. Leaves the largest leftover hole.</li></ol><p><strong>Note:</strong> <code>Remaining = Hole Size - Process Size</code> becomes a new free hole. If no hole fits, the process must <strong>Wait</strong>.</p></div>
+<h4>📖 الشرح الكامل والخطوات التفصيلية لخوارزميات تخصيص الذاكرة الديناميكي</h4>
+                <p><strong>المشكلة:</strong> كيف نلبي طلب عملية بحجم <code>n</code> من قائمة الثقوب أو الفراغات الحرة (Free Holes) في الذاكرة؟</p>
+                <ol class="step-list">
+                    <li><strong>الملاءمة الأولى (First-Fit):</strong> تخصيص <strong>أول فتحة حرة</strong> كبيرة بما يكفي لاستيعاب العملية. تُعد سريعة لأنها تتوقف عن البحث بمجرد إيجاد أول فتحة مناسبة.</li>
+                    <li><strong>الأفضل ملاءمة (Best-Fit):</strong> البحث في القائمة بأكملها وتخصيص <strong>أصغر فتحة</strong> كبيرة بما يكفي لاستيعاب العملية. تنتج أصغر حفرة متبقية (أقل هدر مباشر)، لكنها أبطأ ما لم تكن القائمة مرتبة حسب الحجم.</li>
+                    <li><strong>الأسوأ ملاءمة (Worst-Fit):</strong> البحث في القائمة بأكملها وتخصيص <strong>أكبر فتحة متاحة</strong>. تنتج أكبر حفرة متبقية (يمكن نظرياً استخدامها لعملية أخرى)، لكنها غالباً أقل كفاءة من First-Fit و Best-Fit من حيث السرعة واستغلال المساحة.</li>
+                </ol>
+                <p><strong>ملاحظة:</strong> عند وضع عملية في فتحة، يُحسب المتبقي: <code>Remaining = Hole Size - Process Size</code>، ويصبح المتبقي فتحة حرة جديدة متاحة للعمليات التالية. وإذا لم توجد فتحة تكفي العملية، تدخل العملية في حالة <strong>انتظار (Wait)</strong>.</p>
+            </div>
+
+
+    
+
+
+
+<div class="sim-box" id="sim-memfit">
+    <h4>🧮 محاكي تفاعلي — تخصيص الذاكرة (First-Fit / Best-Fit / Worst-Fit)</h4>
+    <div class="sim-controls">
+        <label>أحجام الفتحات الحرة (مفصولة بفاصلة):</label>
+        <input type="text" id="mf-holes" class="sim-input wide" value="100, 500, 200, 300, 600" oninput="calcMemFit()">
+    </div>
+    <div class="sim-controls">
+        <label>أحجام العمليات (مفصولة بفاصلة):</label>
+        <input type="text" id="mf-procs" class="sim-input wide" value="212, 417, 112, 426" oninput="calcMemFit()">
+        <button class="sim-btn" onclick="calcMemFit()">احسب الحل</button>
+    </div>
+    <div class="sim-output" id="mf-output"></div>
+</div>
+
+<div class="example-box">
+        <h4>مثال 1: فتحات (100, 500, 200, 300, 600K) — عمليات (212, 417, 112, 426K)</h4>
+        <table><tr><th>Process</th><th>First-Fit</th><th>Best-Fit</th><th>Worst-Fit</th></tr><tr><td>212K</td><td>500K (rem 288K)</td><td>300K (rem 88K)</td><td>600K (rem 388K)</td></tr><tr><td>417K</td><td>600K (rem 183K)</td><td>500K (rem 83K)</td><td>500K (rem 83K)</td></tr><tr><td>112K</td><td>288K (rem 176K)</td><td>200K (rem 88K)</td><td>388K (rem 276K)</td></tr><tr><td>426K</td><td>Wait</td><td>600K (rem 174K)</td><td>Wait</td></tr></table>
+        <div class="badge safe">الأفضل: Best-Fit</div>
+    </div>
+
+    <div class="example-box">
+        <h4>مثال 2: فتحات (10, 4, 20, 18, 7, 9, 12, 15K) — عمليات (12, 10, 9K)</h4>
+        <table><tr><th>Process</th><th>First-Fit</th><th>Best-Fit</th><th>Worst-Fit</th></tr><tr><td>12K</td><td>20K (rem 8K)</td><td>12K (rem 0K)</td><td>20K (rem 8K)</td></tr><tr><td>10K</td><td>10K (rem 0K)</td><td>10K (rem 0K)</td><td>18K (rem 8K)</td></tr><tr><td>9K</td><td>18K (rem 9K)</td><td>9K (rem 0K)</td><td>15K (rem 6K)</td></tr></table>
+        <div class="badge safe">الأفضل: Best-Fit (صفر هدر)</div>
+    </div>
+
+    <div class="example-box">
+        <h4>مثال 3: فتحات (100, 220, 200, 300, 417K) — عمليات (212, 417, 112, 80, 126K)</h4>
+        <table><tr><th>Process</th><th>First-Fit</th><th>Best-Fit</th><th>Worst-Fit</th></tr><tr><td>212K</td><td>220K (rem 8K)</td><td>220K (rem 8K)</td><td>417K (rem 205K)</td></tr><tr><td>417K</td><td>417K (rem 0K)</td><td>417K (rem 0K)</td><td>Wait</td></tr><tr><td>112K</td><td>200K (rem 88K)</td><td>200K (rem 88K)</td><td>300K (rem 188K)</td></tr><tr><td>80K</td><td>100K (rem 20K)</td><td>100K (rem 20K)</td><td>220K (rem 140K)</td></tr><tr><td>126K</td><td>300K (rem 174K)</td><td>300K (rem 174K)</td><td>205K (rem 79K)</td></tr></table>
+    </div>
+
+    <div class="example-box">
+        <h4>مثال 4 (Assignment): فتحات (50, 100, 90, 200, 50K) — Jobs (90, 20, 50, 10K)</h4>
+        <table><tr><th>Job</th><th>First-Fit</th><th>Best-Fit</th><th>Worst-Fit</th></tr><tr><td>90K</td><td>100K (rem 10K)</td><td>90K (rem 0K)</td><td>200K (rem 110K)</td></tr><tr><td>20K</td><td>50K (rem 30K)</td><td>50K (rem 30K)</td><td>110K (rem 90K)</td></tr><tr><td>50K</td><td>90K (rem 40K)</td><td>50K (rem 0K)</td><td>100K (rem 50K)</td></tr><tr><td>10K</td><td>30K (rem 20K)</td><td>30K (rem 20K)</td><td>90K (rem 80K)</td></tr></table>
+    </div>
+
+    <div class="example-box">
+        <h4>مثال 5: فتحات (100, 230, 205, 600, 315K) — عمليات (221, 417, 113, 128K)</h4>
+        <table><tr><th>Process</th><th>First-Fit</th><th>Best-Fit</th><th>Worst-Fit</th></tr><tr><td>221K</td><td>230K (rem 9K)</td><td>230K (rem 9K)</td><td>600K (rem 379K)</td></tr><tr><td>417K</td><td>600K (rem 183K)</td><td>600K (rem 183K)</td><td>Wait</td></tr><tr><td>113K</td><td>205K (rem 92K)</td><td>205K (rem 92K)</td><td>379K (rem 266K)</td></tr><tr><td>128K</td><td>315K (rem 187K)</td><td>315K (rem 187K)</td><td>315K (rem 187K)</td></tr></table>
+    </div>
+</section>
+
+</div>
+<div class="page-section" data-page-index="10">
+
+<div class="part-banner">⚙️ خوارزمية استبدال الصفحات (FIFO Page Replacement) — 5 أمثلة محلولة</div>
+<section id="algo-fifo" class="card">
+    <div class="bi-block">
+        <div class="en"><strong>Explanation:</strong> Replaces the oldest page in memory (the one loaded first). Can suffer from <strong>Belady's Anomaly</strong> (increasing frames may unexpectedly increase page faults).</div>
+        <div class="ar"><strong>الشرح:</strong> تستبدل الصفحة الأقدم في الذاكرة (التي دخلت أولاً). قد تعاني من شذوذ بيلادي (Belady's Anomaly) حيث تؤدي زيادة الإطارات أحياناً إلى زيادة أخطاء الصفحة.</div>
+    </div>
+
+            <div class="qa-box">
+<div class="en" style="margin-bottom:0.75rem;"><h4>📖 Detailed Explanation &amp; Steps — FIFO Page Replacement</h4><p><strong>Core Idea:</strong> When a requested page is not in RAM, a <strong>Page Fault</strong> occurs. When all frames are full, <strong>FIFO (First-In, First-Out)</strong> replaces the <strong>oldest page</strong> loaded into memory.</p><ol class="step-list"><li>Start with empty frames (e.g., 3 or 4).</li><li>For each page in the reference string: if present → <strong>Hit</strong>; if absent → <strong>Page Fault</strong> (place in empty frame or replace the oldest).</li><li>Count Total Page Faults and Hits.</li></ol><p><strong>Belady's Anomaly:</strong> In FIFO, increasing the number of frames can unexpectedly <strong>increase</strong> the number of page faults (demonstrated in Examples 4 &amp; 5).</p></div>
+<h4>📖 الشرح الكامل والخطوات التفصيلية لخوارزمية استبدال الصفحات (FIFO)</h4>
+                <p><strong>الفكرة الأساسية:</strong> في إدارة الذاكرة بنظام الترحيل (Paging)، إذا طلب المعالج صفحة غير موجودة حالياً في الذاكرة الرئيسية (RAM)، يحدث ما يُسمى <strong>خطأ الصفحة (Page Fault)</strong>. وعندما تكون جميع الإطارات (Frames) ممتلئة، تختار خوارزمية <strong>FIFO (الداخل أولاً يخرج أولاً)</strong> الصفحة <strong>الأقدم دخولاً</strong> إلى الذاكرة لاستبدالها بالصفحة الجديدة.</p>
+                <ol class="step-list">
+                    <li>جهّز عدداً من الإطارات الفارغة حسب السؤال (مثلاً 3 أو 4 إطارات).</li>
+                    <li>مرّ على سلسلة المراجع (Reference String) بالترتيب:
+                        <ul>
+                            <li>إذا كانت الصفحة موجودة مسبقاً في أحد الإطارات ← <strong>Hit (إصابة)</strong> ولا يحدث استبدال.</li>
+                            <li>إذا لم تكن موجودة ← <strong>Page Fault (خطأ)</strong>؛ ضعها في إطار فارغ إن وجد، أو استبدلها بالصفحة الأقدم.</li>
+                        </ul>
+                    </li>
+                    <li>اجمع عدد الأخطاء الكلي (Total Page Faults) وعدد الإصابات (Hits).</li>
+                </ol>
+                <p><strong>شذوذ بيلادي (Belady's Anomaly):</strong> ظاهرة غير متوقعة في خوارزمية FIFO، حيث قد يؤدي <strong>زيادة عدد الإطارات</strong> في الذاكرة أحياناً إلى <strong>زيادة عدد أخطاء الصفحة (Page Faults)</strong> بدلاً من تقليلها (كما في المثالين 4 و 5).</p>
+            </div>
+
+
+        
+
+
+
+<div class="sim-box" id="sim-fifo">
+    <h4>🧮 محاكي تفاعلي — FIFO Page Replacement (يرسم المربعات تلقائياً)</h4>
+    <div class="sim-controls">
+        <label>سلسلة المراجع (Reference String):</label>
+        <input type="text" id="fifo-ref" class="sim-input wide" value="7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1" oninput="calcFIFO()">
+    </div>
+    <div class="sim-controls">
+        <label>عدد الإطارات (Frames):</label>
+        <input type="number" id="fifo-frames" class="sim-input num" value="3" min="1" max="8" oninput="calcFIFO()">
+        <button class="sim-btn" onclick="calcFIFO()">احسب وارسم المربعات</button>
+    </div>
+    <div class="sim-output" id="fifo-output"></div>
+</div>
+
+<div class="example-box">
+        <h4>مثال 1 (3 إطارات — 20 مرجع: 7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1)</h4>
+        <div class="fifo-scroll">
+<div class="fifo-grid">
+<div class="fifo-col">
+<div class="fifo-ref">7</div>
+<div class="fifo-cell filled">7</div>
+<div class="fifo-cell empty"></div>
+<div class="fifo-cell empty"></div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">0</div>
+<div class="fifo-cell filled">7</div>
+<div class="fifo-cell filled">0</div>
+<div class="fifo-cell empty"></div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">1</div>
+<div class="fifo-cell filled">7</div>
+<div class="fifo-cell filled">0</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">2</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-cell filled">0</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">0</div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-mark hit">H</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">3</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-cell filled">3</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">0</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-cell filled">3</div>
+<div class="fifo-cell filled">0</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">4</div>
+<div class="fifo-cell filled">4</div>
+<div class="fifo-cell filled">3</div>
+<div class="fifo-cell filled">0</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">2</div>
+<div class="fifo-cell filled">4</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-cell filled">0</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">3</div>
+<div class="fifo-cell filled">4</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-cell filled">3</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">0</div>
+<div class="fifo-cell filled">0</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-cell filled">3</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">3</div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-mark hit">H</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">2</div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-mark hit">H</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">1</div>
+<div class="fifo-cell filled">0</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-cell filled">3</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">2</div>
+<div class="fifo-cell filled">0</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">0</div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-mark hit">H</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">1</div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-mark hit">H</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">7</div>
+<div class="fifo-cell filled">7</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">0</div>
+<div class="fifo-cell filled">7</div>
+<div class="fifo-cell filled">0</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">1</div>
+<div class="fifo-cell filled">7</div>
+<div class="fifo-cell filled">0</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-mark fault">F</div>
+</div>
+</div>
+</div>
+        <div class="badge">Total Page Faults = 15 &nbsp;|&nbsp; Hits = 5</div>
+    </div>
+
+    <div class="example-box">
+        <h4>مثال 2 (4 إطارات — 20 مرجع: 7, 0, 1, 7, 0, 3, 0, 4, 4, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1)</h4>
+        <div class="fifo-scroll">
+<div class="fifo-grid">
+<div class="fifo-col">
+<div class="fifo-ref">7</div>
+<div class="fifo-cell filled">7</div>
+<div class="fifo-cell empty"></div>
+<div class="fifo-cell empty"></div>
+<div class="fifo-cell empty"></div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">0</div>
+<div class="fifo-cell filled">7</div>
+<div class="fifo-cell filled">0</div>
+<div class="fifo-cell empty"></div>
+<div class="fifo-cell empty"></div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">1</div>
+<div class="fifo-cell filled">7</div>
+<div class="fifo-cell filled">0</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-cell empty"></div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">7</div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-mark hit">H</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">0</div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-mark hit">H</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">3</div>
+<div class="fifo-cell filled">7</div>
+<div class="fifo-cell filled">0</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-cell filled">3</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">0</div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-mark hit">H</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">4</div>
+<div class="fifo-cell filled">4</div>
+<div class="fifo-cell filled">0</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-cell filled">3</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">4</div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-mark hit">H</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">3</div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-mark hit">H</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">0</div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-mark hit">H</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">3</div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-mark hit">H</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">2</div>
+<div class="fifo-cell filled">4</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-cell filled">3</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">1</div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-mark hit">H</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">2</div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-mark hit">H</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">0</div>
+<div class="fifo-cell filled">4</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-cell filled">0</div>
+<div class="fifo-cell filled">3</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">1</div>
+<div class="fifo-cell filled">4</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-cell filled">0</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">7</div>
+<div class="fifo-cell filled">7</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-cell filled">0</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">0</div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-mark hit">H</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">1</div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-mark hit">H</div>
+</div>
+</div>
+</div>
+        <div class="badge">Total Page Faults = 9 &nbsp;|&nbsp; Hits = 11</div>
+    </div>
+
+    <div class="example-box">
+        <h4>مثال 3 (4 إطارات — 15 مرجع: 1, 2, 1, 3, 5, 4, 1, 2, 5, 4, 1, 5, 2, 5, 3)</h4>
+        <div class="fifo-scroll">
+<div class="fifo-grid">
+<div class="fifo-col">
+<div class="fifo-ref">1</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-cell empty"></div>
+<div class="fifo-cell empty"></div>
+<div class="fifo-cell empty"></div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">2</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-cell empty"></div>
+<div class="fifo-cell empty"></div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">1</div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-mark hit">H</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">3</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-cell filled">3</div>
+<div class="fifo-cell empty"></div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">5</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-cell filled">3</div>
+<div class="fifo-cell filled">5</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">4</div>
+<div class="fifo-cell filled">4</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-cell filled">3</div>
+<div class="fifo-cell filled">5</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">1</div>
+<div class="fifo-cell filled">4</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-cell filled">3</div>
+<div class="fifo-cell filled">5</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">2</div>
+<div class="fifo-cell filled">4</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-cell filled">5</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">5</div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-mark hit">H</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">4</div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-mark hit">H</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">1</div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-mark hit">H</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">5</div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-mark hit">H</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">2</div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-mark hit">H</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">5</div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-mark hit">H</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">3</div>
+<div class="fifo-cell filled">4</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-cell filled">3</div>
+<div class="fifo-mark fault">F</div>
+</div>
+</div>
+</div>
+        <div class="badge">Total Page Faults = 8 &nbsp;|&nbsp; Hits = 7</div>
+    </div>
+
+    <div class="example-box">
+        <h4>مثال 4 (3 إطارات — Belady's Anomaly: 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5)</h4>
+        <div class="fifo-scroll">
+<div class="fifo-grid">
+<div class="fifo-col">
+<div class="fifo-ref">1</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-cell empty"></div>
+<div class="fifo-cell empty"></div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">2</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-cell empty"></div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">3</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-cell filled">3</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">4</div>
+<div class="fifo-cell filled">4</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-cell filled">3</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">1</div>
+<div class="fifo-cell filled">4</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-cell filled">3</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">2</div>
+<div class="fifo-cell filled">4</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">5</div>
+<div class="fifo-cell filled">5</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">1</div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-mark hit">H</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">2</div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-mark hit">H</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">3</div>
+<div class="fifo-cell filled">5</div>
+<div class="fifo-cell filled">3</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">4</div>
+<div class="fifo-cell filled">5</div>
+<div class="fifo-cell filled">3</div>
+<div class="fifo-cell filled">4</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">5</div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-mark hit">H</div>
+</div>
+</div>
+</div>
+        <div class="badge">Total Page Faults = 9 &nbsp;|&nbsp; Hits = 3</div>
+    </div>
+
+    <div class="example-box">
+        <h4>مثال 5 (4 إطارات — Belady's Anomaly: 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5)</h4>
+        <div class="fifo-scroll">
+<div class="fifo-grid">
+<div class="fifo-col">
+<div class="fifo-ref">1</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-cell empty"></div>
+<div class="fifo-cell empty"></div>
+<div class="fifo-cell empty"></div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">2</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-cell empty"></div>
+<div class="fifo-cell empty"></div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">3</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-cell filled">3</div>
+<div class="fifo-cell empty"></div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">4</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-cell filled">3</div>
+<div class="fifo-cell filled">4</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">1</div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-mark hit">H</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">2</div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-cell hit-blank"></div>
+<div class="fifo-mark hit">H</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">5</div>
+<div class="fifo-cell filled">5</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-cell filled">3</div>
+<div class="fifo-cell filled">4</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">1</div>
+<div class="fifo-cell filled">5</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-cell filled">3</div>
+<div class="fifo-cell filled">4</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">2</div>
+<div class="fifo-cell filled">5</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-cell filled">4</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">3</div>
+<div class="fifo-cell filled">5</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-cell filled">3</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">4</div>
+<div class="fifo-cell filled">4</div>
+<div class="fifo-cell filled">1</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-cell filled">3</div>
+<div class="fifo-mark fault">F</div>
+</div>
+<div class="fifo-col">
+<div class="fifo-ref">5</div>
+<div class="fifo-cell filled">4</div>
+<div class="fifo-cell filled">5</div>
+<div class="fifo-cell filled">2</div>
+<div class="fifo-cell filled">3</div>
+<div class="fifo-mark fault">F</div>
+</div>
+</div>
+</div>
+        <div class="badge unsafe">Total Page Faults = 10 &nbsp;|&nbsp; Hits = 2 (أكثر من 3 إطارات — إثبات شذوذ بيلادي!)</div>
+    </div>
+</section>
+
+</div>
+<div class="page-section" data-page-index="11">
+<div id="part6" class="part-banner">6️⃣ الجزء السادس: الأسئلة الشهرية والحفظيات (Q1 – Q9)</div>
+
+        <section id="qa-sec" class="card">
+            <div class="qa-box"><h4>Q1/ Describe the activities connected with process management that the OS is responsible for.</h4><p>1. Scheduling processes/threads on CPUs. 2. Creating and deleting user/system processes. 3. Suspending and resuming processes. 4. Providing mechanisms for process organization. 5. Providing mechanisms for process communication.<br><em>(جدولة العمليات والخيوط، إنشاء وحذف العمليات، تعليق واستئناف العمليات، تنظيم العمليات، الاتصال بين العمليات).</em></p></div>
+            <div class="qa-box"><h4>Q2/ What is the difference between process and program?</h4><p>A program is an <strong>inactive entity</strong> (contents of a file stored on disk), whereas a process is an <strong>active entity</strong>.<br><em>(البرنامج كيان غير نشط مخزن على القرص، والعملية كيان نشط قيد التنفيذ).</em></p></div>
+            <div class="qa-box"><h4>Q3/ What are the five major activities of an OS in regard to file management?</h4><p>1. Creating/deleting files. 2. Creating/deleting directories. 3. Supporting primitives for manipulating files/directories. 4. Mapping files onto secondary storage. 5. Backing up files on stable (nonvolatile) media.</p></div>
+            <div class="qa-box"><h4>Q4/ What is the difference between Protection and Security in an OS?</h4><p><strong>Protection</strong> controls access of processes/users to resources (distinguishing authorized vs. unauthorized usage). <strong>Security</strong> defends a system from external and internal attacks (viruses, worms, DoS).</p></div>
+            <div class="qa-box"><h4>Q5/ Explain the concept of buffering and how it is used.</h4><p>Preloading data into a reserved area of memory (buffer) to temporarily store I/O data and match the speeds of two devices (like a fast CPU and slow disk drive) or between two processes.</p></div>
+            <div class="qa-box"><h4>Q6/ Illustrate the process execution states.</h4><p>New → Ready → Running → Terminated (plus Waiting state for I/O or event completion, and Interrupt arrow from Running to Ready).</p></div>
+            <div class="qa-box"><h4>Q7/ What is starvation in priority scheduling and how can it be prevented?</h4><p>Starvation (indefinite blocking) leaves low-priority processes waiting forever when high-priority processes continuously arrive. Prevented by <strong>Aging</strong> (gradually increasing the priority of long-waiting processes).</p></div>
+            <div class="qa-box"><h4>Q8/ Explain printer spooling and how it helps in scheduling tasks.</h4><p>Placing data in a temporary working area (print queue) processed in a <strong>FIFO</strong> manner so the process can continue other tasks while printing operates separately.</p></div>
+            <div class="qa-box"><h4>Q9/ What is caching and how does it improve system performance?</h4><p>Transparently storing computed values or duplicates in a high-speed storage mechanism (Cache) so future requests for that data are served faster (e.g., Memory, Disk, Web, Database caching).</p></div>
+        </section>
+</div>
+<div class="page-section" data-page-index="12">
+<div id="part7" class="part-banner">7️⃣ الجزء السابع: بنك الأسئلة المحلول (MCQ &amp; True/False)</div>
+
+        <section id="mcq-sec" class="card">
+            <h2>أسئلة الاختيار من متعدد (20 سؤالاً محلولاً)</h2>
+
+            <div class="mcq-item">
+                <div class="mcq-q"><span class="en-q">1. In a Resource-Allocation Graph, what does a directed edge from a process to a resource indicate?</span><span class="ar-q">في مخطط تخصيص الموارد، ماذا يشير السهم الموجه من عملية إلى مورد؟</span></div>
+                <ul class="mcq-opts"><li>a- Allocated to process</li><li>b- Released resource</li><li>c- Resource available</li><li class="correct">d- Process is requesting the resource ✅</li></ul>
+            </div>
+            <div class="mcq-item">
+                <div class="mcq-q"><span class="en-q">2. In dynamic loading, where are routines stored before they are called?</span><span class="ar-q">في التحميل الديناميكي، أين تخزن الروتينات قبل استدعائها؟</span></div>
+                <ul class="mcq-opts"><li class="correct">a- Disk (القرص) ✅</li><li>b- CPU registers</li><li>c- Cache Memory</li><li>d- Main Memory</li></ul>
+            </div>
+            <div class="mcq-item">
+                <div class="mcq-q"><span class="en-q">3. How can the "hold and wait" condition be prevented?</span><span class="ar-q">كيف يمكن منع شرط الاحتجاز والانتظار؟</span></div>
+                <ul class="mcq-opts"><li>a- Allow holding while requesting</li><li class="correct">b- Request all resources at once before execution ✅</li><li>c- Allow preemption</li><li>d- Ignore condition</li></ul>
+            </div>
+            <div class="mcq-item">
+                <div class="mcq-q"><span class="en-q">4. Internal fragmentation occurs when:</span><span class="ar-q">تحدث التجزئة الداخلية عندما:</span></div>
+                <ul class="mcq-opts"><li>a- Variable-sized partitions</li><li class="correct">b- Allocated memory is slightly larger than required ✅</li><li>c- Process doesn't fit</li><li>d- Dynamic reallocation</li></ul>
+            </div>
+            <div class="mcq-item">
+                <div class="mcq-q"><span class="en-q">5. What is external fragmentation?</span><span class="ar-q">ما هي التجزئة الخارجية؟</span></div>
+                <ul class="mcq-opts"><li>a- Blocks larger than required</li><li>b- Hardware failure</li><li class="correct">c- Free memory scattered in non-contiguous blocks ✅</li><li>d- Exceeds memory size</li></ul>
+            </div>
+            <div class="mcq-item">
+                <div class="mcq-q"><span class="en-q">6. How is segmentation different from paging?</span><span class="ar-q">كيف يختلف التقسيم عن الترحيل؟</span></div>
+                <ul class="mcq-opts"><li class="correct">a- Segments are variable size, pages are fixed size ✅</li><li>b- Segments fixed, pages variable</li><li>c- Both fixed</li><li>d- Both are the same</li></ul>
+            </div>
+            <div class="mcq-item">
+                <div class="mcq-q"><span class="en-q">7. What is the purpose of the page table?</span><span class="ar-q">ما الغرض من جدول الصفحات؟</span></div>
+                <ul class="mcq-opts"><li>a- Store data pages</li><li>b- Allocate memory dynamically</li><li>c- Prevent sharing</li><li class="correct">d- Map pages to corresponding frames in main memory ✅</li></ul>
+            </div>
+            <div class="mcq-item">
+                <div class="mcq-q"><span class="en-q">8. What does the term "page" mean in paging strategy?</span><span class="ar-q">ماذا يعني مصطلح "صفحة"؟</span></div>
+                <ul class="mcq-opts"><li class="correct">a- A fixed-size block of memory in secondary storage ✅</li><li>b- Variable block in RAM</li><li>c- Contiguous segment</li><li>d- List of addresses</li></ul>
+            </div>
+            <div class="mcq-item">
+                <div class="mcq-q"><span class="en-q">9. What is the relationship between pages and frames?</span><span class="ar-q">ما العلاقة بين الصفحات والإطارات؟</span></div>
+                <ul class="mcq-opts"><li>a- Page smaller than frame</li><li>b- Frame holds multiple pages</li><li class="correct">c- Pages and frames are always of equal size ✅</li><li>d- Stored only if contiguous</li></ul>
+            </div>
+            <div class="mcq-item">
+                <div class="mcq-q"><span class="en-q">10. Which of the following is NOT a necessary condition for deadlock?</span><span class="ar-q">أي مما يلي ليس شرطاً ضرورياً للجمود؟</span></div>
+                <ul class="mcq-opts"><li>a- Mutual exclusion</li><li>b- Hold and wait</li><li class="correct">c- Preemption (الاستباق) ✅</li><li>d- Circular wait</li></ul>
+            </div>
+            <div class="mcq-item">
+                <div class="mcq-q"><span class="en-q">11. What is the "circular wait" condition in deadlock?</span><span class="ar-q">ما هو شرط الانتظار الدائري؟</span></div>
+                <ul class="mcq-opts"><li>a- Circular queue</li><li class="correct">b- Each process waits for a resource held by another in a circular chain ✅</li><li>c- Circular allocation</li><li>d- Circular release</li></ul>
+            </div>
+            <div class="mcq-item">
+                <div class="mcq-q"><span class="en-q">12. What information is required for deadlock avoidance?</span><span class="ar-q">ما المعلومات المطلوبة لتجنب الجمود؟</span></div>
+                <ul class="mcq-opts"><li>a- Current allocation</li><li>b- Maximum needs</li><li>c- Future requests</li><li class="correct">d- All of the above ✅</li></ul>
+            </div>
+            <div class="mcq-item">
+                <div class="mcq-q"><span class="en-q">13. In segmentation, the components of a logical address are:</span><span class="ar-q">في التقسيم، مكونات العنوان المنطقي هي:</span></div>
+                <ul class="mcq-opts"><li>a- Page number &amp; offset</li><li>b- Frame number &amp; offset</li><li>c- Base &amp; limit</li><li class="correct">d- Segment number and offset ✅</li></ul>
+            </div>
+            <div class="mcq-item">
+                <div class="mcq-q"><span class="en-q">14. Before pages are loaded into memory, they are stored in:</span><span class="ar-q">قبل تحميل الصفحات للذاكرة، تخزن في:</span></div>
+                <ul class="mcq-opts"><li>a- Cache</li><li>b- Main memory</li><li class="correct">c- Secondary storage (التخزين الثانوي) ✅</li><li>d- CPU registers</li></ul>
+            </div>
+            <div class="mcq-item">
+                <div class="mcq-q"><span class="en-q">15. The page table contains:</span><span class="ar-q">يحتوي جدول الصفحات على:</span></div>
+                <ul class="mcq-opts"><li>a- Page size</li><li>b- Page offset</li><li>c- Segment number &amp; offset</li><li class="correct">d- Frame number and page number ✅</li></ul>
+            </div>
+            <div class="mcq-item">
+                <div class="mcq-q"><span class="en-q">16. Depending on memory management, the process may be moved between ______ and memory:</span><span class="ar-q">قد تُنقل العملية بين _____ والذاكرة أثناء التنفيذ:</span></div>
+                <ul class="mcq-opts"><li>a- CPU</li><li class="correct">b- MMU / Disk (خيار السؤال b - MMU) ✅</li><li>c- RAG</li><li>d- Max</li></ul>
+            </div>
+            <div class="mcq-item">
+                <div class="mcq-q"><span class="en-q">17. If logical address = 225 and relocation (MMU) = 10655, physical address is:</span><span class="ar-q">العنوان الفعلي = 225 + 10655 =</span></div>
+                <ul class="mcq-opts"><li class="correct">a- 10880 ✅</li><li>b- 10808</li><li>c- 10430</li><li>d- 11655</li></ul>
+            </div>
+            <div class="mcq-item">
+                <div class="mcq-q"><span class="en-q">18. Which storage placement strategy places data in the smallest available space?</span><span class="ar-q">أي استراتيجية تضع البيانات في أصغر مساحة متاحة؟</span></div>
+                <ul class="mcq-opts"><li>a- First-Fit</li><li class="correct">b- Best-Fit (أفضل تطابق) ✅</li><li>c- Worst-Fit</li><li>d- Random-Fit</li></ul>
+            </div>
+            <div class="mcq-item">
+                <div class="mcq-q"><span class="en-q">19. Which algorithm is used for deadlock avoidance?</span><span class="ar-q">ما الخوارزمية المستخدمة لتجنب الجمود؟</span></div>
+                <ul class="mcq-opts"><li>a- RAG Algorithm</li><li>b- FIFO</li><li class="correct">c- Banker's Algorithm (خوارزمية بانكر) ✅</li><li>d- Worst-Fit</li></ul>
+            </div>
+            <div class="mcq-item">
+                <div class="mcq-q"><span class="en-q">20. What does MMU stand for?</span><span class="ar-q">ما هو اختصار MMU؟</span></div>
+                <ul class="mcq-opts"><li class="correct">a- Memory Management Unit (وحدة إدارة الذاكرة) ✅</li><li>b- Memory Mapping Unit</li><li>c- Main Memory Unit</li><li>d- Memory Multiplexing Unit</li></ul>
+            </div>
+        </section>
+        <section id="tf-sec" class="card">
+            <h2>أسئلة الصح والخطأ (True or False — 5 أسئلة محلولة)</h2>
+            <div class="mcq-item">
+                <div class="mcq-q"><span class="en-q">1. When memory is divided into several fixed-sized partitions, each partition may contain exactly one process.</span><span class="ar-q">عند تقسيم الذاكرة إلى عدة أقسام ذات حجم ثابت، يمكن أن يحتوي كل قسم على عملية واحدة فقط.</span></div>
+                <span class="badge safe">a- True ✅</span>
+            </div>
+            <div class="mcq-item">
+                <div class="mcq-q"><span class="en-q">2. External fragmentation can be reduced by using paging.</span><span class="ar-q">يمكن تقليل التجزئة الخارجية باستخدام الترحيل (Paging).</span></div>
+                <span class="badge safe">a- True ✅</span>
+            </div>
+            <div class="mcq-item">
+                <div class="mcq-q"><span class="en-q">3. The First-Fit strategy allocates the largest available memory block.</span><span class="ar-q">تخصص استراتيجية First-Fit أكبر كتلة ذاكرة متاحة.</span></div>
+                <span class="badge unsafe">b- False ❌ (تلك هي Worst-Fit)</span>
+            </div>
+            <div class="mcq-item">
+                <div class="mcq-q"><span class="en-q">4. The segment Offset gives physical addresses of all processes.</span><span class="ar-q">يعطي المقطع "إزاحة" (Offset) العناوين الفعلية لجميع العمليات.</span></div>
+                <span class="badge unsafe">b- False ❌ (بل Base + Offset)</span>
+            </div>
+            <div class="mcq-item">
+                <div class="mcq-q"><span class="en-q">5. The RAM generates the virtual address.</span><span class="ar-q">تولّد ذاكرة الوصول العشوائي (RAM) العنوان الافتراضي.</span></div>
+                <span class="badge unsafe">b- False ❌ (بل المعالج CPU هو من يولّد العنوان الافتراضي)</span>
+            </div>
+        </section>
+</div>
+
+<div class="page-section" data-page-index="13">
+    <div class="part-banner">🎬 مكتبة الفيديوهات — جميع فيديوهات الشرح (تعمل بدون إنترنت)</div>
+    <section class="card"><h2>📂 القائمة الأولى: خوارزميات جدولة المعالج (CPU Scheduling)</h2><div class="os-lib-grid"><div class="os-vid-item"><div class="t">🎬 خوارزمية FCFS — شرح كامل (First Come First Served)</div><video controls preload="none" playsinline src="videos/01_fcfs.mp4"></video><a class="go" data-goto-page="2">↩ الانتقال إلى درس الخوارزمية</a></div><div class="os-vid-item"><div class="t">🎬 خوارزمية SJF — شرح كامل (Shortest Job First)</div><video controls preload="none" playsinline src="videos/02_sjf_non_preemptive.mp4"></video><a class="go" data-goto-page="3">↩ الانتقال إلى درس الخوارزمية</a></div><div class="os-vid-item"><div class="t">🎬 خوارزمية الأولوية غير الاستباقية (Priority Non-Preemptive)</div><video controls preload="none" playsinline src="videos/03_priority_non_preemptive.mp4"></video><a class="go" data-goto-page="4">↩ الانتقال إلى درس الخوارزمية</a></div><div class="os-vid-item"><div class="t">🎬 الأولوية غير الاستباقية مع الخمول والمقاطعة (Idle & Interrupt)</div><video controls preload="none" playsinline src="videos/04_priority_idle_interrupt.mp4"></video><a class="go" data-goto-page="4">↩ الانتقال إلى درس الخوارزمية</a></div><div class="os-vid-item"><div class="t">🎬 خوارزمية الأولوية الاستباقية (Priority Preemptive)</div><video controls preload="none" playsinline src="videos/05_priority_preemptive.mp4"></video><a class="go" data-goto-page="4">↩ الانتقال إلى درس الخوارزمية</a></div><div class="os-vid-item"><div class="t">🎬 خوارزمية SJF الاستباقية (SRTF — SJF Preemptive)</div><video controls preload="none" playsinline src="videos/06_sjf_preemptive.mp4"></video><a class="go" data-goto-page="3">↩ الانتقال إلى درس الخوارزمية</a></div><div class="os-vid-item"><div class="t">🎬 خوارزمية جولة روبن (Round Robin)</div><video controls preload="none" playsinline src="videos/07_round_robin.mp4"></video><a class="go" data-goto-page="5">↩ الانتقال إلى درس الخوارزمية</a></div></div></section>
+    <section class="card"><h2>📂 القائمة الثانية: الجمود وخوارزمية المصرفي (Deadlock & Banker's)</h2><div class="os-lib-grid"><div class="os-vid-item"><div class="t">🎬 مخطط تخصيص الموارد والجمود (Resource-Allocation Graph & Deadlock)</div><video controls preload="none" playsinline src="videos/08_rag_deadlock.mp4"></video><a class="go" data-goto-page="6">↩ الانتقال إلى درس الخوارزمية</a></div><div class="os-vid-item"><div class="t">🎬 خوارزمية المصرفي مع طلب موارد (Banker's + Request — Safe)</div><video controls preload="none" playsinline src="videos/09_banker_request.mp4"></video><a class="go" data-goto-page="7">↩ الانتقال إلى درس الخوارزمية</a></div><div class="os-vid-item"><div class="t">🎬 خوارزمية المصرفي — حالة غير آمنة (Not Safe State)</div><video controls preload="none" playsinline src="videos/10_banker_not_safe.mp4"></video><a class="go" data-goto-page="7">↩ الانتقال إلى درس الخوارزمية</a></div><div class="os-vid-item"><div class="t">🎬 خوارزمية المصرفي — حالة آمنة (Safe State)</div><video controls preload="none" playsinline src="videos/11_banker_safe.mp4"></video><a class="go" data-goto-page="7">↩ الانتقال إلى درس الخوارزمية</a></div></div></section>
+</div>
+
+    <div class="pager">
+        <button id="prevBtn" disabled>➡ الصفحة السابقة</button>
+        <div class="pager-info" id="bottomPageIndicator">صفحة 1 من 14</div>
+        <button id="nextBtn">الصفحة التالية ⬅</button>
+    </div>
+    </main>
+</div>
+
+<script>
+    const pages = document.querySelectorAll(".page-section");
+    const tocLinks = document.querySelectorAll(".sidebar a[data-page]");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const topInd = document.getElementById("topPageIndicator");
+    const bottomInd = document.getElementById("bottomPageIndicator");
+    const menuToggle = document.getElementById("menuToggle");
+    const closeSidebar = document.getElementById("closeSidebar");
+    const overlay = document.getElementById("sidebarOverlay");
+
+    let currentPage = 0;
+    const totalPages = pages.length;
+
+    function showPage(index) {
+        if (index < 0 || index >= totalPages) return;
+        currentPage = index;
+        pages.forEach((p, i) => p.classList.toggle("active", i === index));
+        tocLinks.forEach((a, i) => a.classList.toggle("active-link", i === index));
+        prevBtn.disabled = index === 0;
+        nextBtn.disabled = index === totalPages - 1;
+        const label = `صفحة ${index + 1} من ${totalPages}`;
+        topInd.textContent = label;
+        bottomInd.textContent = label;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        closeMenu();
+    }
+
+    function closeMenu() { document.body.classList.remove("sidebar-open"); }
+
+    menuToggle.addEventListener("click", () => {
+        document.body.classList.toggle("sidebar-open");
+    });
+    closeSidebar.addEventListener("click", closeMenu);
+    overlay.addEventListener("click", closeMenu);
+
+    tocLinks.forEach(link => {
+        link.addEventListener("click", (e) => {
+            e.preventDefault();
+            showPage(parseInt(link.getAttribute("data-page"), 10));
+        });
+    });
+
+    prevBtn.addEventListener("click", () => showPage(currentPage - 1));
+    nextBtn.addEventListener("click", () => showPage(currentPage + 1));
+
+    showPage(0);
+</script>
+
+<script>
+    // ============== Helper: Render Gantt & Results Table ==============
+    function renderScheduleOutput(targetId, gantt, procs, showPr = false) {
+        let totalWT = 0, totalTAT = 0;
+        let gHtml = '<div class="gantt">';
+        gantt.forEach(b => {
+            const cls = b.label === 'Idle' ? 'gb idle' : 'gb';
+            const dur = Math.max(1, b.end - b.start);
+            gHtml += `<div class="${cls}" style="flex:${dur}">${b.label}<span>${b.start}-${b.end}</span></div>`;
+        });
+        gHtml += '</div>';
+
+        let tHtml = '<table><thead><tr><th>Process</th>';
+        if (showPr) tHtml += '<th>Pr</th>';
+        tHtml += '<th>AT</th><th>BT</th><th>CT</th><th>TAT</th><th>WT</th></tr></thead><tbody>';
+        procs.forEach(p => {
+            totalWT += p.wt;
+            totalTAT += p.tat;
+            tHtml += `<tr><td>${p.name}</td>`;
+            if (showPr) tHtml += `<td>${p.pr}</td>`;
+            tHtml += `<td>${p.at}</td><td>${p.bt}</td><td>${p.ct}</td><td>${p.tat}</td><td>${p.wt}</td></tr>`;
+        });
+        tHtml += '</tbody></table>';
+        const n = procs.length || 1;
+        const awt = (totalWT / n).toFixed(2);
+        const atat = (totalTAT / n).toFixed(2);
+        document.getElementById(targetId).innerHTML =
+            gHtml + tHtml +
+            `<div class="badge safe">AWT = ${totalWT} / ${n} = ${awt} ms</div> &nbsp; ` +
+            `<div class="badge">Avg TAT = ${totalTAT} / ${n} = ${atat} ms</div>`;
+    }
+
+    function mergeGantt(gantt) {
+        const merged = [];
+        for (const b of gantt) {
+            if (merged.length && merged[merged.length - 1].label === b.label) {
+                merged[merged.length - 1].end = b.end;
+            } else {
+                merged.push({ ...b });
+            }
+        }
+        return merged;
+    }
+
+    // ============== Dynamic Process Tables Data ==============
+    const procData = {
+        fcfs: [{ at: 0, bt: 24 }, { at: 0, bt: 3 }, { at: 0, bt: 3 }],
+        sjf:  [{ at: 0, bt: 6 }, { at: 2, bt: 3 }, { at: 4, bt: 7 }, { at: 5, bt: 8 }],
+        pr:   [{ pr: 3, at: 0, bt: 10 }, { pr: 1, at: 0, bt: 1 }, { pr: 4, at: 0, bt: 2 }, { pr: 2, at: 0, bt: 5 }],
+        rr:   [{ at: 0, bt: 24 }, { at: 0, bt: 3 }, { at: 0, bt: 3 }]
+    };
+
+    function renderInputTable(type) {
+        const tbody = document.querySelector(`#${type}-input-table tbody`);
+        tbody.innerHTML = '';
+        procData[type].forEach((row, i) => {
+            const tr = document.createElement('tr');
+            let cells = `<td><strong>P${i + 1}</strong></td>`;
+            if (type === 'pr') {
+                cells += `<td><input type="number" class="sim-input num" min="0" value="${row.pr}" oninput="procData.pr[${i}].pr=+this.value||0; calcPriority();"></td>`;
+            }
+            const fnName = type === 'fcfs' ? 'calcFCFS' : type === 'sjf' ? 'calcSJF' : type === 'pr' ? 'calcPriority' : 'calcRR';
+            cells += `<td><input type="number" class="sim-input num" min="0" value="${row.at}" oninput="procData.${type}[${i}].at=Math.max(0,+this.value||0); ${fnName}();"></td>`;
+            cells += `<td><input type="number" class="sim-input num" min="1" value="${row.bt}" oninput="procData.${type}[${i}].bt=Math.max(1,+this.value||1); ${fnName}();"></td>`;
+            cells += `<td><button class="sim-btn danger" onclick="removeProc('${type}', ${i})">✕</button></td>`;
+            tr.innerHTML = cells;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function addProc(type) {
+        if (type === 'pr') procData.pr.push({ pr: 1, at: 0, bt: 4 });
+        else procData[type].push({ at: 0, bt: 4 });
+        renderInputTable(type);
+        if (type === 'fcfs') calcFCFS();
+        if (type === 'sjf') calcSJF();
+        if (type === 'pr') calcPriority();
+        if (type === 'rr') calcRR();
+    }
+
+    function removeProc(type, idx) {
+        if (procData[type].length <= 1) return;
+        procData[type].splice(idx, 1);
+        renderInputTable(type);
+        if (type === 'fcfs') calcFCFS();
+        if (type === 'sjf') calcSJF();
+        if (type === 'pr') calcPriority();
+        if (type === 'rr') calcRR();
+    }
+
+    // ============== 1. FCFS ==============
+    function calcFCFS() {
+        const procs = procData.fcfs.map((r, i) => ({ name: 'P' + (i + 1), at: +r.at || 0, bt: Math.max(1, +r.bt || 1), idx: i }));
+        const sorted = [...procs].sort((a, b) => a.at - b.at || a.idx - b.idx);
+        let t = 0, gantt = [];
+        sorted.forEach(p => {
+            if (t < p.at) { gantt.push({ label: 'Idle', start: t, end: p.at }); t = p.at; }
+            gantt.push({ label: p.name, start: t, end: t + p.bt });
+            t += p.bt;
+            p.ct = t;
+            p.tat = p.ct - p.at;
+            p.wt = p.tat - p.bt;
+        });
+        renderScheduleOutput('fcfs-output', mergeGantt(gantt), procs);
+    }
+
+    // ============== 2. SJF ==============
+    function calcSJF() {
+        const mode = document.getElementById('sjf-mode').value;
+        const procs = procData.sjf.map((r, i) => ({ name: 'P' + (i + 1), at: +r.at || 0, bt: Math.max(1, +r.bt || 1), rem: Math.max(1, +r.bt || 1), done: false, idx: i }));
+        let t = 0, completed = 0, gantt = [];
+        if (mode === 'nonpreemptive') {
+            while (completed < procs.length) {
+                const avail = procs.filter(p => !p.done && p.at <= t);
+                if (!avail.length) {
+                    const nextAt = Math.min(...procs.filter(p => !p.done).map(p => p.at));
+                    gantt.push({ label: 'Idle', start: t, end: nextAt });
+                    t = nextAt; continue;
+                }
+                avail.sort((a, b) => a.bt - b.bt || a.at - b.at || a.idx - b.idx);
+                const p = avail[0];
+                gantt.push({ label: p.name, start: t, end: t + p.bt });
+                t += p.bt; p.ct = t; p.tat = p.ct - p.at; p.wt = p.tat - p.bt; p.done = true; completed++;
+            }
+        } else {
+            while (completed < procs.length) {
+                const avail = procs.filter(p => !p.done && p.at <= t);
+                if (!avail.length) { gantt.push({ label: 'Idle', start: t, end: t + 1 }); t++; continue; }
+                avail.sort((a, b) => a.rem - b.rem || a.at - b.at || a.idx - b.idx);
+                const p = avail[0];
+                gantt.push({ label: p.name, start: t, end: t + 1 });
+                p.rem--; t++;
+                if (p.rem === 0) { p.ct = t; p.tat = p.ct - p.at; p.wt = p.tat - p.bt; p.done = true; completed++; }
+            }
+        }
+        renderScheduleOutput('sjf-output', mergeGantt(gantt), procs);
+    }
+
+    // ============== 3. Priority ==============
+    function calcPriority() {
+        const mode = document.getElementById('pr-mode').value;
+        const procs = procData.pr.map((r, i) => ({ name: 'P' + (i + 1), pr: +r.pr || 0, at: +r.at || 0, bt: Math.max(1, +r.bt || 1), rem: Math.max(1, +r.bt || 1), done: false, idx: i }));
+        let t = 0, completed = 0, gantt = [];
+        if (mode === 'nonpreemptive') {
+            while (completed < procs.length) {
+                const avail = procs.filter(p => !p.done && p.at <= t);
+                if (!avail.length) {
+                    const nextAt = Math.min(...procs.filter(p => !p.done).map(p => p.at));
+                    gantt.push({ label: 'Idle', start: t, end: nextAt });
+                    t = nextAt; continue;
+                }
+                avail.sort((a, b) => a.pr - b.pr || a.at - b.at || a.idx - b.idx);
+                const p = avail[0];
+                gantt.push({ label: p.name, start: t, end: t + p.bt });
+                t += p.bt; p.ct = t; p.tat = p.ct - p.at; p.wt = p.tat - p.bt; p.done = true; completed++;
+            }
+        } else {
+            while (completed < procs.length) {
+                const avail = procs.filter(p => !p.done && p.at <= t);
+                if (!avail.length) { gantt.push({ label: 'Idle', start: t, end: t + 1 }); t++; continue; }
+                avail.sort((a, b) => a.pr - b.pr || a.at - b.at || a.idx - b.idx);
+                const p = avail[0];
+                gantt.push({ label: p.name, start: t, end: t + 1 });
+                p.rem--; t++;
+                if (p.rem === 0) { p.ct = t; p.tat = p.ct - p.at; p.wt = p.tat - p.bt; p.done = true; completed++; }
+            }
+        }
+        renderScheduleOutput('pr-output', mergeGantt(gantt), procs, true);
+    }
+
+    // ============== 4. Round-Robin ==============
+    function calcRR() {
+        const q = Math.max(1, parseInt(document.getElementById('rr-quantum').value, 10) || 1);
+        const procs = procData.rr.map((r, i) => ({ name: 'P' + (i + 1), at: +r.at || 0, bt: Math.max(1, +r.bt || 1), rem: Math.max(1, +r.bt || 1), inQ: false, done: false, idx: i }));
+        const sorted = [...procs].sort((a, b) => a.at - b.at || a.idx - b.idx);
+        let t = 0, completed = 0, queue = [], gantt = [];
+        const enqueueArrivals = () => {
+            sorted.forEach(p => { if (!p.inQ && !p.done && p.at <= t) { queue.push(p); p.inQ = true; } });
+        };
+        enqueueArrivals();
+        while (completed < procs.length) {
+            if (!queue.length) {
+                const nextAt = Math.min(...procs.filter(p => !p.done).map(p => p.at));
+                gantt.push({ label: 'Idle', start: t, end: nextAt });
+                t = nextAt; enqueueArrivals(); continue;
+            }
+            const p = queue.shift();
+            const run = Math.min(q, p.rem);
+            gantt.push({ label: p.name, start: t, end: t + run });
+            t += run; p.rem -= run;
+            enqueueArrivals();
+            if (p.rem === 0) { p.ct = t; p.tat = p.ct - p.at; p.wt = p.tat - p.bt; p.done = true; completed++; }
+            else { queue.push(p); }
+        }
+        renderScheduleOutput('rr-output', mergeGantt(gantt), procs);
+    }
+
+    // ============== 5. Banker's Algorithm ==============
+    const defaultAlloc = [[0,1,0],[2,0,0],[3,0,2],[2,1,1],[0,0,2]];
+    const defaultMax   = [[7,5,3],[3,2,2],[9,0,2],[2,2,2],[4,3,3]];
+    const defaultAvail = [3,3,2];
+
+    function initBankerInputs() {
+        const n = Math.min(8, Math.max(1, parseInt(document.getElementById('bk-n').value, 10) || 5));
+        const m = Math.min(5, Math.max(1, parseInt(document.getElementById('bk-m').value, 10) || 3));
+        const resNames = ['A','B','C','D','E'];
+        let h = '<div class="banker-grid">';
+        // Allocation
+        h += '<div class="banker-card"><h5>Allocation</h5>';
+        for (let i = 0; i < n; i++) {
+            h += `<div class="banker-row"><span>P${i}</span>`;
+            for (let j = 0; j < m; j++) {
+                const val = (defaultAlloc[i] && defaultAlloc[i][j] !== undefined) ? defaultAlloc[i][j] : 0;
+                h += `<input type="number" min="0" class="sim-input small" id="bk-a-${i}-${j}" value="${val}" oninput="calcBanker()">`;
+            }
+            h += '</div>';
+        }
+        h += '</div>';
+        // Max
+        h += '<div class="banker-card"><h5>Max</h5>';
+        for (let i = 0; i < n; i++) {
+            h += `<div class="banker-row"><span>P${i}</span>`;
+            for (let j = 0; j < m; j++) {
+                const val = (defaultMax[i] && defaultMax[i][j] !== undefined) ? defaultMax[i][j] : 1;
+                h += `<input type="number" min="0" class="sim-input small" id="bk-x-${i}-${j}" value="${val}" oninput="calcBanker()">`;
+            }
+            h += '</div>';
+        }
+        h += '</div>';
+        // Available
+        h += '<div class="banker-card"><h5>Available (' + resNames.slice(0, m).join(' ') + ')</h5><div class="banker-row">';
+        for (let j = 0; j < m; j++) {
+            const val = defaultAvail[j] !== undefined ? defaultAvail[j] : 1;
+            h += `<input type="number" min="0" class="sim-input small" id="bk-v-${j}" value="${val}" oninput="calcBanker()">`;
+        }
+        h += '</div></div></div>';
+        document.getElementById('banker-inputs').innerHTML = h;
+
+        const sel = document.getElementById('bk-req-p');
+        sel.innerHTML = '';
+        for (let i = 0; i < n; i++) sel.innerHTML += `<option value="${i}">P${i}</option>`;
+        let rv = '';
+        for (let j = 0; j < m; j++) {
+            const v = (j === 0 ? 1 : j === 2 ? 2 : 0);
+            rv += `<input type="number" min="0" class="sim-input small" id="bk-r-${j}" value="${v}">`;
+        }
+        document.getElementById('bk-req-vec').innerHTML = rv;
+        calcBanker();
+    }
+
+    function readBankerState() {
+        const n = Math.min(8, Math.max(1, parseInt(document.getElementById('bk-n').value, 10) || 5));
+        const m = Math.min(5, Math.max(1, parseInt(document.getElementById('bk-m').value, 10) || 3));
+        const alloc = [], max = [], need = [], avail = [];
+        for (let i = 0; i < n; i++) {
+            alloc[i] = []; max[i] = []; need[i] = [];
+            for (let j = 0; j < m; j++) {
+                alloc[i][j] = parseInt(document.getElementById(`bk-a-${i}-${j}`).value, 10) || 0;
+                max[i][j]   = parseInt(document.getElementById(`bk-x-${i}-${j}`).value, 10) || 0;
+                need[i][j]  = max[i][j] - alloc[i][j];
+            }
+        }
+        for (let j = 0; j < m; j++) avail[j] = parseInt(document.getElementById(`bk-v-${j}`).value, 10) || 0;
+        return { n, m, alloc, max, need, avail };
+    }
+
+    function runSafety(n, m, alloc, need, avail) {
+        const work = [...avail];
+        const finish = Array(n).fill(false);
+        const seq = [];
+        let progress = true;
+        while (progress) {
+            progress = false;
+            for (let i = 0; i < n; i++) {
+                if (!finish[i] && need[i].every((val, j) => val <= work[j])) {
+                    for (let j = 0; j < m; j++) work[j] += alloc[i][j];
+                    finish[i] = true;
+                    seq.push('P' + i);
+                    progress = true;
+                }
+            }
+        }
+        return { safe: finish.every(Boolean), seq, finalWork: work };
+    }
+
+    function calcBanker() {
+        const { n, m, alloc, need, avail } = readBankerState();
+        let t = '<table><thead><tr><th>Process</th><th>Need</th></tr></thead><tbody>';
+        for (let i = 0; i < n; i++) t += `<tr><td>P${i}</td><td>${need[i].join(' ')}</td></tr>`;
+        t += '</tbody></table>';
+        const res = runSafety(n, m, alloc, need, avail);
+        const badge = res.safe
+            ? `<div class="badge safe">النظام آمن (Safe) — التسلسل: &lt;${res.seq.join(', ')}&gt;</div>`
+            : `<div class="badge unsafe">النظام غير آمن (Unsafe / Deadlock Risk)</div>`;
+        document.getElementById('banker-output').innerHTML = t + badge;
+    }
+
+    function calcBankerRequest() {
+        const { n, m, alloc, need, avail } = readBankerState();
+        const pi = parseInt(document.getElementById('bk-req-p').value, 10) || 0;
+        const req = [];
+        for (let j = 0; j < m; j++) req[j] = parseInt(document.getElementById(`bk-r-${j}`).value, 10) || 0;
+        let msg = '';
+        if (req.some((r, j) => r > need[pi][j])) {
+            msg = `<div class="badge unsafe">مرفوض (Error): الطلب (${req.join(',')}) من P${pi} يتجاوز Need (${need[pi].join(',')})</div>`;
+        } else if (req.some((r, j) => r > avail[j])) {
+            msg = `<div class="badge unsafe">انتظار (Wait): الطلب (${req.join(',')}) يتجاوز Available (${avail.join(',')})</div>`;
+        } else {
+            const na = avail.map((v, j) => v - req[j]);
+            const nal = alloc.map((row, i) => i === pi ? row.map((v, j) => v + req[j]) : [...row]);
+            const nnd = need.map((row, i) => i === pi ? row.map((v, j) => v - req[j]) : [...row]);
+            const res = runSafety(n, m, nal, nnd, na);
+            msg = res.safe
+                ? `<div class="badge safe">مقبول وآمن! Available الجديدة = (${na.join(',')}) — التسلسل: &lt;${res.seq.join(', ')}&gt;</div>`
+                : `<div class="badge unsafe">مرفوض (غير آمن): منح الطلب يجعل النظام في حالة غير آمنة.</div>`;
+        }
+        calcBanker();
+        document.getElementById('banker-output').innerHTML += '<div style="margin-top:0.5rem;">' + msg + '</div>';
+    }
+
+    // ============== 6. Memory Fit ==============
+    function parseNums(str) {
+        return str.split(/[\s,،]+/).map(s => parseInt(s, 10)).filter(n => !isNaN(n) && n >= 0);
+    }
+
+    function runFit(holesOrig, procs, mode) {
+        const holes = [...holesOrig];
+        return procs.map(sz => {
+            let chosen = -1;
+            if (mode === 'first') {
+                chosen = holes.findIndex(h => h >= sz);
+            } else if (mode === 'best') {
+                let best = Infinity;
+                holes.forEach((h, i) => { if (h >= sz && h < best) { best = h; chosen = i; } });
+            } else {
+                let worst = -1;
+                holes.forEach((h, i) => { if (h >= sz && h > worst) { worst = h; chosen = i; } });
+            }
+            if (chosen === -1) return 'Wait';
+            const before = holes[chosen];
+            holes[chosen] -= sz;
+            return `${before}K (rem ${holes[chosen]}K)`;
+        });
+    }
+
+    function calcMemFit() {
+        const holes = parseNums(document.getElementById('mf-holes').value);
+        const procs = parseNums(document.getElementById('mf-procs').value);
+        if (!holes.length || !procs.length) return;
+        const f = runFit(holes, procs, 'first');
+        const b = runFit(holes, procs, 'best');
+        const w = runFit(holes, procs, 'worst');
+        let t = '<table><thead><tr><th>Process</th><th>First-Fit</th><th>Best-Fit</th><th>Worst-Fit</th></tr></thead><tbody>';
+        procs.forEach((p, i) => {
+            t += `<tr><td>${p}K</td><td>${f[i]}</td><td>${b[i]}</td><td>${w[i]}</td></tr>`;
+        });
+        t += '</tbody></table>';
+        document.getElementById('mf-output').innerHTML = t;
+    }
+
+    // ============== 7. FIFO Page Replacement ==============
+    function calcFIFO() {
+        const ref = parseNums(document.getElementById('fifo-ref').value);
+        const nf = Math.min(8, Math.max(1, parseInt(document.getElementById('fifo-frames').value, 10) || 3));
+        const frames = [], queue = [];
+        let faults = 0, hits = 0;
+        let g = '<div class="fifo-scroll"><div class="fifo-grid">';
+        ref.forEach(page => {
+            g += `<div class="fifo-col"><div class="fifo-ref">${page}</div>`;
+            if (frames.includes(page)) {
+                hits++;
+                for (let k = 0; k < nf; k++) g += '<div class="fifo-cell hit-blank"></div>';
+                g += '<div class="fifo-mark hit">H</div>';
+            } else {
+                faults++;
+                if (frames.length < nf) { frames.push(page); queue.push(page); }
+                else {
+                    const old = queue.shift();
+                    const idx = frames.indexOf(old);
+                    frames[idx] = page;
+                    queue.push(page);
+                }
+                for (let k = 0; k < nf; k++) {
+                    if (k < frames.length) g += `<div class="fifo-cell filled">${frames[k]}</div>`;
+                    else g += '<div class="fifo-cell empty"></div>';
+                }
+                g += '<div class="fifo-mark fault">F</div>';
+            }
+            g += '</div>';
+        });
+        g += '</div></div>';
+        document.getElementById('fifo-output').innerHTML =
+            g + `<div class="badge safe">Total Page Faults = ${faults} &nbsp;|&nbsp; Hits = ${hits}</div>`;
+    }
+
+    // Initialize all simulators on load
+    renderInputTable('fcfs'); calcFCFS();
+    renderInputTable('sjf');  calcSJF();
+    renderInputTable('pr');   calcPriority();
+    renderInputTable('rr');   calcRR();
+    initBankerInputs();
+    calcMemFit();
+    calcFIFO();
+</script>
+
+<script>
+(function(){
+  document.addEventListener('play', function(e){
+    document.querySelectorAll('video').forEach(function(v){ if(v!==e.target) v.pause(); });
+  }, true);
+  document.addEventListener('click', function(e){
+    var a = e.target.closest('[data-goto-page]'); if(!a) return;
+    var link = document.querySelector('.toc-group a[data-page="'+a.getAttribute('data-goto-page')+'"]');
+    if(link) link.click();
+  });
+})();
+</script>
+<!-- StudyHub: shared navigation -->
+<style>
+#hubHomeBtn{position:fixed;bottom:18px;right:18px;z-index:940;display:flex;align-items:center;gap:6px;
+  background:linear-gradient(135deg,#4f46e5,#0ea5e9);color:#fff!important;text-decoration:none!important;
+  font:600 14px/1 'Segoe UI',Tahoma,Arial,sans-serif;padding:11px 16px;border-radius:999px;
+  box-shadow:0 6px 18px rgba(30,41,59,.35);opacity:.93;transition:transform .15s,opacity .15s}
+#hubHomeBtn:hover{opacity:1;transform:translateY(-2px)}
+@media print{#hubHomeBtn{display:none}}
+</style>
+<a id="hubHomeBtn" href="../index.html" title="العودة إلى الصفحة الرئيسية">🏠 الرئيسية</a>
+<script>(function(){document.addEventListener("play",function(e){if(e.target&&e.target.tagName==="VIDEO"){document.querySelectorAll("video").forEach(function(v){if(v!==e.target&&!v.paused)v.pause();});}},true);})();</script>
+<!-- StudyHubAndroidVideoHook -->
+<script>
+(function(){
+  if (!window.AndroidVideo) return;
+  function resolveAsset(v){
+    var raw = v.currentSrc || v.getAttribute('src') || '';
+    if (!raw) {
+      var s = v.querySelector('source[src]');
+      if (s) raw = s.getAttribute('src') || '';
+    }
+    if (!raw) return '';
+    try {
+      var u = new URL(raw, location.href).href;
+      var p = u.replace(/^file:\/\/\/android_asset\//i, '');
+      return decodeURIComponent(p);
+    } catch(e) { return ''; }
+  }
+  function launchNative(v){
+    var p = resolveAsset(v);
+    if (!p) return;
+    try { v.pause(); } catch(e){}
+    var t = v.getAttribute('title') || document.title || '';
+    window.AndroidVideo.play(p, t);
+  }
+  document.addEventListener('play', function(e){
+    if (e.target && e.target.tagName === 'VIDEO') {
+      e.preventDefault();
+      launchNative(e.target);
+    }
+  }, true);
+  document.addEventListener('click', function(e){
+    var v = e.target && e.target.closest ? e.target.closest('video') : null;
+    if (v) {
+      e.preventDefault();
+      launchNative(v);
+    }
+  }, true);
+})();
+</script></body>
+</html>

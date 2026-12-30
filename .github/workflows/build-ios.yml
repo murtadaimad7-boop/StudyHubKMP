@@ -1,0 +1,33 @@
+name: Build iOS IPA (KMP)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Build KMP iOS Framework
+        run: |
+          chmod +x gradlew
+          ./gradlew :shared:linkReleaseFrameworkIosArm64
+      - name: Generate Xcode project & build unsigned IPA
+        run: |
+          brew install xcodegen
+          cd iosApp
+          xcodegen generate
+          xcodebuild -project StudyHubIOS.xcodeproj -scheme StudyHubIOS -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO -derivedDataPath build
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/StudyHubIOS.app Payload/
+          zip -r -0 StudyHubIOS-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StudyHubIOS-IPA
+          path: iosApp/StudyHubIOS-unsigned.ipa

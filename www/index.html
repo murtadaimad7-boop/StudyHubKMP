@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>الموسوعة الدراسية الشاملة — تعمل بدون إنترنت</title>
+<style>
+:root{
+  --bg:#0b1120;--bg2:#111827;--card:#151f33;--card-hover:#1b2842;
+  --text:#f1f5f9;--muted:#94a3b8;--border:rgba(148,163,184,.18);
+  --shadow:0 12px 30px rgba(0,0,0,.35);--accent:#38bdf8;
+}
+body.light{
+  --bg:#f1f5f9;--bg2:#e2e8f0;--card:#ffffff;--card-hover:#f8fafc;
+  --text:#0f172a;--muted:#475569;--border:rgba(15,23,42,.12);
+  --shadow:0 10px 26px rgba(15,23,42,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;
+  background:radial-gradient(1200px 600px at 85% -10%,rgba(56,189,248,.16),transparent 60%),
+             radial-gradient(900px 500px at 10% 10%,rgba(99,102,241,.15),transparent 55%),
+             var(--bg);
+  color:var(--text);min-height:100vh;line-height:1.6;
+  padding-bottom:36px;transition:background .2s,color .2s;
+}
+.topbar{
+  position:sticky;top:0;z-index:20;
+  backdrop-filter:blur(12px);
+  background:rgba(11,17,32,.78);
+  border-bottom:1px solid var(--border);
+  padding:14px 20px;
+}
+body.light .topbar{background:rgba(241,245,249,.86)}
+.topbar-in{
+  max-width:1180px;margin:0 auto;display:flex;align-items:center;
+  justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#6366f1,#0ea5e9);color:#fff;font-size:22px;
+  box-shadow:0 6px 18px rgba(14,165,233,.35);flex-shrink:0;
+}
+.brand h1{font-size:1.18rem;font-weight:800;letter-spacing:-.2px}
+.brand small{display:block;color:var(--muted);font-size:.82rem}
+.actions{display:flex;align-items:center;gap:8px}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;
+  background:rgba(16,185,129,.15);color:#34d399;font-size:.8rem;font-weight:700;
+  border:1px solid rgba(16,185,129,.3);
+}
+body.light .pill{color:#047857;background:rgba(16,185,129,.12)}
+.btn{
+  border:1px solid var(--border);background:var(--card);color:var(--text);
+  padding:8px 13px;border-radius:10px;cursor:pointer;font-size:.88rem;font-weight:600;
+  transition:transform .12s,background .15s;
+}
+.btn:hover{background:var(--card-hover);transform:translateY(-1px)}
+
+.wrap{max-width:1180px;margin:0 auto;padding:24px 18px 0}
+.hero{
+  background:linear-gradient(135deg,rgba(79,70,229,.22),rgba(14,165,233,.16));
+  border:1px solid var(--border);border-radius:20px;padding:24px 22px;margin-bottom:22px;
+  display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
+}
+.hero h2{font-size:1.45rem;margin-bottom:6px}
+.hero p{color:var(--muted);font-size:.95rem;max-width:640px}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:10px 16px;min-width:105px;text-align:center;
+}
+.stat b{display:block;font-size:1.25rem;color:var(--accent)}
+.stat span{font-size:.78rem;color:var(--muted)}
+
+.search-row{margin-bottom:20px}
+.search-row input{
+  width:100%;padding:13px 16px;border-radius:14px;border:1px solid var(--border);
+  background:var(--card);color:var(--text);font-size:.98rem;outline:none;
+  transition:border-color .15s,box-shadow .15s;
+}
+.search-row input:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.18)}
+
+.grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:18px;
+}
+.card{
+  position:relative;display:flex;flex-direction:column;gap:12px;
+  text-decoration:none;color:inherit;
+  background:var(--card);border:1px solid var(--border);border-radius:18px;
+  padding:20px;box-shadow:var(--shadow);overflow:hidden;
+  transition:transform .18s ease,border-color .18s ease,background .18s ease;
+}
+.card::before{
+  content:'';position:absolute;inset:0 0 auto 0;height:5px;
+  background:var(--grad);
+}
+.card:hover{transform:translateY(-4px);border-color:rgba(56,189,248,.45);background:var(--card-hover)}
+.card-head{display:flex;align-items:center;gap:14px}
+.icon{
+  width:54px;height:54px;border-radius:15px;display:grid;place-items:center;
+  font-size:27px;background:var(--grad);color:#fff;flex-shrink:0;
+  box-shadow:0 8px 18px rgba(0,0,0,.22);
+}
+.card-title h3{font-size:1.12rem;font-weight:800;margin-bottom:2px}
+.card-title .en{font-size:.82rem;color:var(--muted);font-weight:600;direction:ltr;display:inline-block}
+.desc{color:var(--muted);font-size:.9rem;line-height:1.65;flex:1}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{
+  font-size:.76rem;padding:4px 10px;border-radius:999px;
+  background:rgba(148,163,184,.12);color:var(--text);border:1px solid var(--border);
+}
+.tag.vid{background:rgba(14,165,233,.14);color:#38bdf8;border-color:rgba(56,189,248,.3)}
+body.light .tag.vid{color:#0369a1}
+.open-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-top:10px;border-top:1px solid var(--border);font-size:.88rem;font-weight:700;color:var(--accent);
+}
+.empty{display:none;text-align:center;padding:40px 16px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:30px;padding:0 16px}
+@media(max-width:520px){
+  .hero h2{font-size:1.2rem}
+  .grid{grid-template-columns:1fr}
+  .topbar{padding:12px 14px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="logo">🎓</div>
+      <div>
+        <h1>الموسوعة الدراسية الشاملة</h1>
+        <small>Kotlin Multiplatform (Android • iOS • Windows)</small>
+      </div>
+    </div>
+    <div class="actions">
+      <span class="pill">● يعمل بدون إنترنت 100%</span>
+      <button class="btn" id="themeBtn" type="button">☀️ فاتح</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h2>اختر المادة الدراسية للبدء</h2>
+      <p>جميع المحاضرات، الشروحات، الخوارزميات، المسائل المحلولة، بنوك الأسئلة، وفيديوهات الشرح مدمجة بالكامل داخل التطبيق وتعمل دون الحاجة لأي اتصال بالإنترنت.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>4</b><span>مواد متكاملة</span></div>
+      <div class="stat"><b>23</b><span>فيديو بدون نت</span></div>
+      <div class="stat"><b>100%</b><span>أوفلاين</span></div>
+    </div>
+  </section>
+
+  <div class="search-row">
+    <input id="q" type="search" placeholder="🔎 ابحث عن مادة (مثل: إنترنت الأشياء، أنظمة التشغيل، معالجة الصور، الأمن السيبراني)..." autocomplete="off">
+  </div>
+
+  <section class="grid" id="grid">
+    <a class="card" href="iot/index.html" style="--grad:linear-gradient(135deg,#06b6d4,#2563eb)" data-k="iot انترنت الاشياء إنترنت الأشياء مستشعرات بروتوكولات mqtt">
+      <div class="card-head">
+        <div class="icon">📡</div>
+        <div class="card-title">
+          <h3>إنترنت الأشياء</h3>
+          <span class="en">Internet of Things (IoT)</span>
+        </div>
+      </div>
+      <p class="desc">مرجع محاضرات إنترنت الأشياء من المحاضرة 1 إلى 8 مع الشرح المفصل والمخططات المهمة للحفظ والمراجعة.</p>
+      <div class="tags">
+        <span class="tag">8 محاضرات كاملة</span>
+        <span class="tag">مخططات للحفظ</span>
+      </div>
+      <div class="open-row"><span>فتح قسم إنترنت الأشياء</span><span>←</span></div>
+    </a>
+
+    <a class="card" href="os/index.html" style="--grad:linear-gradient(135deg,#1d4ed8,#0f766e)" data-k="os أنظمة التشغيل انظمة التشغيل fcfs sjf priority round robin banker deadlock paging">
+      <div class="card-head">
+        <div class="icon">🖥️</div>
+        <div class="card-title">
+          <h3>أنظمة التشغيل</h3>
+          <span class="en">Operating Systems (OS)</span>
+        </div>
+      </div>
+      <p class="desc">الموسوعة الشاملة لأنظمة التشغيل (14 صفحة): الجدولة (FCFS, SJF, Priority, RR)، الجمود وBanker's، الذاكرة، مع كل فيديو شرح مدمج داخل خوارزميته.</p>
+      <div class="tags">
+        <span class="tag vid">🎬 11 فيديو مدمج</span>
+        <span class="tag">كل فيديو في خوارزميته</span>
+        <span class="tag">أمثلة + بنك أسئلة</span>
+      </div>
+      <div class="open-row"><span>فتح قسم أنظمة التشغيل</span><span>←</span></div>
+    </a>
+
+    <a class="card" href="dip/index.html" style="--grad:linear-gradient(135deg,#7c3aed,#db2777)" data-k="dip معالجة الصور الرقمية digital image processing interpolation filtering histogram mcq">
+      <div class="card-head">
+        <div class="icon">🖼️</div>
+        <div class="card-title">
+          <h3>معالجة الصور الرقمية</h3>
+          <span class="en">Digital Image Processing</span>
+        </div>
+      </div>
+      <p class="desc">النسخة الكاملة لمعالجة الصور الرقمية: الشرح النظري، المسائل الرياضية المحلولة، 100 سؤال MCQ، وفيديوهات الشرح مقسمة حسب المواضيع.</p>
+      <div class="tags">
+        <span class="tag vid">🎬 7 فيديوهات مدمجة</span>
+        <span class="tag">100 سؤال MCQ</span>
+        <span class="tag">مسائل محلولة</span>
+      </div>
+      <div class="open-row"><span>فتح قسم معالجة الصور</span><span>←</span></div>
+    </a>
+
+    <a class="card" href="cyber/index.html" style="--grad:linear-gradient(135deg,#059669,#0d9488)" data-k="cyber الأمن السيبراني الامن السيبراني تشفير caesar vigenere playfair hill des">
+      <div class="card-head">
+        <div class="icon">🛡️</div>
+        <div class="card-title">
+          <h3>الأمن السيبراني</h3>
+          <span class="en">Cybersecurity</span>
+        </div>
+      </div>
+      <p class="desc">مرجع الأمن السيبراني: الفصول النظرية، خوارزميات التشفير (Caesar, Vigenere, Playfair, Hill, DES)، المخططات، وفيديوهات الشرح.</p>
+      <div class="tags">
+        <span class="tag vid">🎬 5 فيديوهات مدمجة</span>
+        <span class="tag">خوارزميات التشفير</span>
+        <span class="tag">مخططات للحفظ</span>
+      </div>
+      <div class="open-row"><span>فتح قسم الأمن السيبراني</span><span>←</span></div>
+    </a>
+  </section>
+
+  <div class="empty" id="empty">لم يتم العثور على مادة مطابقة للبحث.</div>
+</main>
+
+<footer>الموسوعة الدراسية الشاملة — جميع الملفات والفيديوهات محفوظة محلياً وتعمل دون إنترنت</footer>
+
+<script>
+(function(){
+  var btn = document.getElementById('themeBtn');
+  var saved = localStorage.getItem('studyhub_theme');
+  if(saved === 'light') { document.body.classList.add('light'); btn.textContent = '🌙 داكن'; }
+  btn.addEventListener('click', function(){
+    var isLight = document.body.classList.toggle('light');
+    localStorage.setItem('studyhub_theme', isLight ? 'light' : 'dark');
+    btn.textContent = isLight ? '🌙 داكن' : '☀️ فاتح';
+  });
+  var q = document.getElementById('q');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('#grid .card'));
+  var empty = document.getElementById('empty');
+  q.addEventListener('input', function(){
+    var v = q.value.trim().toLowerCase();
+    var shown = 0;
+    cards.forEach(function(c){
+      var txt = (c.textContent + ' ' + (c.getAttribute('data-k') || '')).toLowerCase();
+      var ok = !v || txt.indexOf(v) !== -1;
+      c.style.display = ok ? '' : 'none';
+      if(ok) shown++;
+    });
+    empty.style.display = shown ? 'none' : 'block';
+  });
+})();
+</script>
+</body>
+</html>

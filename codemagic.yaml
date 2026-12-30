@@ -10,7 +10,9 @@ workflows:
       - name: Pull Git LFS videos
         script: |
           git lfs install
-          git lfs pull
+          git lfs fetch --all
+          git lfs checkout
+          du -sh www
       - name: Build KMP Shared Framework
         script: |
           chmod +x gradlew
@@ -23,6 +25,9 @@ workflows:
           xcodebuild -project StudyHubIOS.xcodeproj -scheme StudyHubIOS -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO -derivedDataPath build
           mkdir -p Payload
           cp -r build/Build/Products/Release-iphoneos/StudyHubIOS.app Payload/
+          rm -rf Payload/StudyHubIOS.app/www
+          cp -r ../www Payload/StudyHubIOS.app/www
+          du -sh Payload/StudyHubIOS.app/www
           zip -r -0 StudyHubIOS-unsigned.ipa Payload
     artifacts:
       - iosApp/StudyHubIOS-unsigned.ipa
